@@ -602,8 +602,8 @@ SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationD
           {
             # Plages qui chevauchent
             ?ageStats iadas:hasRange ?rangeStr .
-            BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, "[([0-9.]+)-.*", "$1"), "") AS ?minAgeStr)
-            BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, ".*-([0-9.]+)]", "$1"), "") AS ?maxAgeStr)
+            BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "["), "-") AS ?minAgeStr)
+            BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "-"), "]") AS ?maxAgeStr)
             FILTER(?minAgeStr != "" && ?maxAgeStr != "")
             BIND(xsd:decimal(REPLACE(?minAgeStr, ",", ".")) AS ?minAge)
             BIND(xsd:decimal(REPLACE(?maxAgeStr, ",", ".")) AS ?maxAge)
@@ -671,8 +671,8 @@ SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationD
     {
       # Option 2 (INCLUSIF): Plages qui chevauchent
       ?ageStats iadas:hasRange ?rangeStr .
-      BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, "[([0-9.]+)-.*", "$1"), "") AS ?minAgeStr)
-      BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, ".*-([0-9.]+)]", "$1"), "") AS ?maxAgeStr)
+      BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "["), "-") AS ?minAgeStr)
+      BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "-"), "]") AS ?maxAgeStr)
       FILTER(?minAgeStr != "" && ?maxAgeStr != "")
       BIND(xsd:decimal(REPLACE(?minAgeStr, ",", ".")) AS ?minAge)
       BIND(xsd:decimal(REPLACE(?maxAgeStr, ",", ".")) AS ?maxAge)
@@ -701,8 +701,8 @@ SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationD
         // Les deux : minAge ET maxAge
         query += `
     ?ageStats iadas:hasRange ?rangeStr .
-    BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, "[([0-9.]+)-.*", "$1"), "") AS ?minAgeStr)
-    BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, ".*-([0-9.]+)]", "$1"), "") AS ?maxAgeStr)
+    BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "["), "-") AS ?minAgeStr)
+    BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "-"), "]") AS ?maxAgeStr)
     BIND(xsd:decimal(REPLACE(?minAgeStr, ",", ".")) AS ?minAge)
     BIND(xsd:decimal(REPLACE(?maxAgeStr, ",", ".")) AS ?maxAge)
     FILTER(?minAge >= ${filters.minAge} && ?maxAge <= ${filters.maxAge})`;
@@ -712,7 +712,7 @@ SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationD
         // Seulement minAge
         query += `
     ?ageStats iadas:hasRange ?rangeStr .
-    BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, "[([0-9.]+)-.*", "$1"), "") AS ?minAgeStr)
+    BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "["), "-") AS ?minAgeStr)
     BIND(xsd:decimal(?minAgeStr) AS ?minAge)
     FILTER(?minAge >= ${filters.minAge})`;
 
@@ -721,7 +721,7 @@ SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationD
         // Seulement maxAge
         query += `
     ?ageStats iadas:hasRange ?rangeStr .
-    BIND(IF(REGEX(?rangeStr, "^["), REPLACE(?rangeStr, ".*-([0-9.]+)]", "$1"), "") AS ?maxAgeStr)
+    BIND(STRBEFORE(STRAFTER(STR(?rangeStr), "-"), "]") AS ?maxAgeStr)
     BIND(xsd:decimal(?maxAgeStr) AS ?maxAge)
     FILTER(?maxAge <= ${filters.maxAge})`;
 
@@ -2997,7 +2997,6 @@ ORDER BY DESC(?count)`
     req.on('end', async () => {
       const startTime = Date.now();
       let sparqlQuery = null;
-      let usedFallback = false;
 
       try {
         const requestPayload = JSON.parse(body);
@@ -3061,28 +3060,7 @@ ORDER BY DESC(?count)`
 
         console.log(" Exécution requête principale...");
 
-        let data;
-        try {
-          data = await executeWithRetry(fusekiEndpoint, sparqlQuery, MAX_RETRIES);
-
-        } catch (mainError) {
-          console.log(" TENTATIVE FALLBACK après échec principal...");
-
-          try {
-            // Essayer la requête fallback
-            const fallbackQuery = generateFallbackQuery();
-            data = await executeWithRetry(fusekiEndpoint, fallbackQuery, 2);
-            usedFallback = true;
-            console.log(" FALLBACK RÉUSSI");
-
-            // Ajouter un warning
-            data.warning = "Requête simplifiée utilisée à cause d'un timeout";
-
-          } catch (fallbackError) {
-            console.error(" FALLBACK AUSSI ÉCHOUÉ:", fallbackError.message);
-            throw mainError; // Relancer l'erreur principale
-          }
-        }
+        const data = await executeWithRetry(fusekiEndpoint, sparqlQuery, MAX_RETRIES);
 
         const queryTime = Date.now() - startTime;
         const resultCount = data.results?.bindings?.length || 0;
@@ -3125,7 +3103,6 @@ ORDER BY DESC(?count)`
         data.performance = {
           queryTime: queryTime,
           resultCount: resultCount,
-          usedFallback: usedFallback,
           usedRetry: true,
           maxRetries: MAX_RETRIES,
           timestamp: new Date().toISOString(),
@@ -3170,7 +3147,6 @@ ORDER BY DESC(?count)`
           timestamp: new Date().toISOString(),
           queryTime: totalTime,
           debugging: {
-            usedFallback: usedFallback,
             maxRetries: MAX_RETRIES,
             queryLength: sparqlQuery?.length || 0,
             endpoint: 'host.docker.internal:3030/ds_up/sparql',
