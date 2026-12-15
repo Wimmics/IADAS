@@ -56,16 +56,6 @@
 - Database Service : Reconstruction de l'ontologie et statistiques (port 8005)
 - Fuseki : Base de données RDF (port 3030)
 
-#### Lancer une deuxième copie en local
-
-Si une autre copie de l’application utilise déjà le port 8000, utilisez la configuration `compose.local.yml`. Avant le lancement, définissez `JWT_SECRET` et `ADMIN_PASSWORD_HASH` dans votre terminal. `ADMIN_PASSWORD_HASH` doit contenir l’empreinte SHA-256 du mot de passe administrateur.
-
-```powershell
-docker compose -p iadas-local -f docker-compose.yml -f compose.local.yml up -d --build
-```
-
-Ouvrez l’interface sur http://localhost:18000. Fuseki est accessible sur http://localhost:13030.
-
 ### Déploiement en production (serveur i3S)
 
 Le `docker-compose.yml` à la racine sert à l'installation locale : il construit les images à partir du code. La version en ligne (http://iadas.i3s.unice.fr/iadas/index.html) utilise une configuration différente, décrite dans [deploy/README.md](deploy/README.md).
