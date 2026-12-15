@@ -1,707 +1,876 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Statistiques — IA-CAD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistics — IA-CAD</title>
   <link rel="stylesheet" href="./home-page/home-page.css">
   <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f7fa; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f5f7fa;
+    }
 
-    header { background: linear-gradient(90deg, #1a3a5c, #2e6da4); color: white; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
-    header h1 { font-size: 20px; margin: 0; }
-    header button { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-    header button:hover { background: rgba(255,255,255,0.25); }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      background: linear-gradient(90deg, #173a5e, #2e6da4);
+      color: white;
+    }
 
-    .main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+    header h1 {
+      margin: 0;
+      color: white;
+      font-size: 20px;
+    }
 
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .top-bar h2 { color: #1a3a5c; font-size: 22px; }
-    .btn-run { background: #2e6da4; color: white; border: none; padding: 10px 24px; border-radius: 8px; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-    .btn-run:hover { background: #1a5276; }
-    .btn-run:disabled { background: #aaa; cursor: not-allowed; }
-    .last-run { font-size: 12px; color: #888; }
+    header button {
+      padding: 8px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      cursor: pointer;
+    }
 
-    .spinner { display: none; text-align: center; padding: 40px; color: #2e6da4; font-size: 16px; }
-    .spinner.active { display: block; }
+    .main {
+      width: 100%;
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
 
-    /* KPI Cards */
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
-    .kpi-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-top: 4px solid #2e6da4; }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .top-bar h2 {
+      color: #173a5e;
+      font-size: 22px;
+    }
+
+    .last-run {
+      margin-top: 6px;
+      color: #526579;
+      font-size: 13px;
+    }
+
+    .btn-run {
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #2e6da4;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-run:disabled {
+      background: #757f89;
+      cursor: wait;
+    }
+
+    .spinner {
+      display: none;
+      padding: 32px 12px;
+      color: #215783;
+      text-align: center;
+    }
+
+    .spinner.active {
+      display: block;
+    }
+
+    #errorBox {
+      display: none;
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1px solid #f5c6cb;
+      border-radius: 8px;
+      background: #f8d7da;
+      color: #721c24;
+      overflow-wrap: anywhere;
+    }
+
+    #content {
+      display: none;
+    }
+
+    .kpi-grid, .charts-grid, .grid2 {
+      display: grid;
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 24px;
+    }
+
+    .charts-grid, .grid2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 20px;
+    }
+
+    .kpi-card, .section, .chart-card {
+      min-width: 0;
+      padding: 20px;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .kpi-card { border-top: 4px solid #2e6da4; }
     .kpi-card.green { border-top-color: #27ae60; }
     .kpi-card.orange { border-top-color: #e67e22; }
-    .kpi-num { font-size: 32px; font-weight: 700; color: #1a3a5c; }
-    .kpi-label { font-size: 13px; color: #666; margin-top: 4px; }
-    .kpi-sub { font-size: 11px; color: #999; margin-top: 2px; }
 
-    /* Sections */
-    .section { background: white; border-radius: 10px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    .section h3 { color: #1a3a5c; font-size: 16px; margin-bottom: 14px; border-bottom: 2px solid #eaf2fb; padding-bottom: 8px; }
+    .kpi-num {
+      color: #173a5e;
+      font-size: 30px;
+      font-weight: 700;
+    }
 
-    /* Tables */
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    thead th { background: #1a3a5c; color: white; padding: 8px 12px; text-align: left; }
-    thead th.right { text-align: right; }
-    tbody td { padding: 7px 12px; border-bottom: 1px solid #eee; }
-    tbody td.right { text-align: right; }
-    tbody tr:hover td { background: #f0f7ff; }
-    tbody tr.cat td:first-child { font-weight: 600; color: #1a3a5c; }
-    tbody tr.sub td:first-child { padding-left: 24px; color: #555; }
-    tbody tr.total td { font-weight: 700; background: #eaf2fb; border-top: 2px solid #2e6da4; }
+    .kpi-label { margin-top: 4px; color: #33475b; font-size: 14px; }
+    .kpi-sub { margin-top: 4px; color: #526579; font-size: 12px; }
 
-    /* Bar chart */
-    .bar-section { margin-top: 16px; }
-    .bar-row { display: flex; align-items: center; margin-bottom: 10px; }
-    .bar-label { width: 120px; font-size: 13px; color: #444; }
-    .bar-bg { flex: 1; background: #eee; border-radius: 4px; height: 22px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; color: white; font-size: 12px; font-weight: 600; transition: width 1s ease; }
-    .bar-val { width: 60px; text-align: right; font-size: 13px; color: #555; padding-left: 8px; }
+    .section {
+      margin-bottom: 20px;
+    }
 
-    /* Alert */
-    .alert { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 10px 14px; font-size: 13px; color: #856404; margin-top: 12px; }
-    .alert.ok { background: #d4edda; border-color: #28a745; color: #155724; }
+    .section h3, .chart-card h3 {
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #eaf2fb;
+      color: #173a5e;
+      font-size: 16px;
+    }
 
-    /* Grid 2 cols */
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .chart-wrapper {
+      position: relative;
+      height: 260px;
+    }
 
-    /* Charts */
-    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-    .chart-card { background: white; border-radius: 10px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    .chart-card h3 { color: #1a3a5c; font-size: 15px; margin-bottom: 16px; border-bottom: 2px solid #eaf2fb; padding-bottom: 8px; }
-    .chart-wrapper { position: relative; height: 260px; }
+    .table-scroll {
+      overflow-x: auto;
+    }
 
-    #errorBox { display: none; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 8px; padding: 16px; color: #721c24; margin-bottom: 20px; }
-    #content { display: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      padding: 8px 12px;
+      background: #173a5e;
+      color: white;
+      text-align: left;
+    }
+
+    td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #e4ebf3;
+    }
+
+    .right { text-align: right; }
+    tbody tr:hover { background: #f0f7ff; }
+
+    .subclass-group {
+      margin-bottom: 18px;
+    }
+
+    .subclass-group h4 {
+      margin-bottom: 8px;
+      color: #173a5e;
+      font-size: 14px;
+    }
+
+    .alert {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: 1px solid #efca76;
+      border-radius: 6px;
+      background: #fff3cd;
+      color: #664d03;
+    }
+
+    .alert.ok {
+      border-color: #a4d3b1;
+      background: #e8f5ec;
+      color: #155724;
+    }
+
+    .unavailable {
+      padding: 10px 0;
+      color: #526579;
+      font-size: 13px;
+    }
+
+    .mediation-path {
+      margin-bottom: 4px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: #f0f7ff;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      padding: 16px;
+      color: #526579;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid, .grid2 { grid-template-columns: 1fr; }
+      .top-bar { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .main { padding: 0 12px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
+
 <body>
+  <header>
+    <h1>IA-CAD Ontology Statistics</h1>
+    <button type="button" onclick="window.location.href='./index.html'">← Back to home</button>
+  </header>
 
-<header>
-  <h1>Statistiques — Ontologie IA-CAD</h1>
-  <button onclick="window.location.href='./index.html'">← Retour à l'accueil</button>
-</header>
-
-<div class="main">
-
-  <div class="top-bar">
-    <div>
-      <h2>Tableau de bord</h2>
-      <div class="last-run" id="lastRun">Cliquez sur "Calculer" pour charger les statistiques</div>
-    </div>
-    <button class="btn-run" id="btnRun" onclick="loadStats()">
-      <span>⟳</span> Calculer les statistiques
-    </button>
-  </div>
-
-  <div id="errorBox"></div>
-
-  <div class="spinner" id="spinner">
-    Calcul en cours, veuillez patienter (environ 30 secondes)…
-  </div>
-
-  <div id="content">
-
-    <!-- KPIs -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-num" id="kpiAnalyses">—</div>
-        <div class="kpi-label">Analyses au total</div>
-        <div class="kpi-sub" id="kpiAnalysesSub"></div>
+  <main class="main">
+    <div class="top-bar">
+      <div>
+        <h2>Dashboard</h2>
+        <p class="last-run" id="lastRun">Click “Calculate statistics” to load the dashboard.</p>
       </div>
-      <div class="kpi-card green">
-        <div class="kpi-num" id="kpiEffectSize">—</div>
-        <div class="kpi-label">Couverture effectSize</div>
-        <div class="kpi-sub" id="kpiEffectSizeSub"></div>
-      </div>
-      <div class="kpi-card green">
-        <div class="kpi-num" id="kpiCatVI">—</div>
-        <div class="kpi-label">Taux catégorisation VI</div>
-        <div class="kpi-sub">Hors N.A.</div>
-      </div>
-      <div class="kpi-card green">
-        <div class="kpi-num" id="kpiDoublons">0</div>
-        <div class="kpi-label">Doublons détectés</div>
-        <div class="kpi-sub">✓ Aucun vrai doublon</div>
-      </div>
-      <div class="kpi-card orange">
-        <div class="kpi-num" id="kpiConcepts">—</div>
-        <div class="kpi-label">Concepts ACAD total</div>
-        <div class="kpi-sub">Dans la base de données</div>
-      </div>
+      <button type="button" class="btn-run" id="btnRun" onclick="loadStats()">
+        ⟳ Calculate statistics
+      </button>
     </div>
 
-    <!-- Graphiques visuels -->
-    <div class="charts-grid">
-      <div class="chart-card">
-        <h3>Répartition de l'effectSize</h3>
-        <div class="chart-wrapper">
-          <canvas id="esDonutChart"></canvas>
+    <div id="errorBox" role="alert"></div>
+
+    <div class="spinner" id="spinner" role="status">
+      Calculating statistics. This usually takes about 30 seconds…
+    </div>
+
+    <div id="content">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-num" id="kpiAnalyses">—</div>
+          <div class="kpi-label">Total analyses</div>
+          <div class="kpi-sub" id="kpiAnalysesSub"></div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-num" id="kpiEffectSize">—</div>
+          <div class="kpi-label">Effect size coverage</div>
+          <div class="kpi-sub" id="kpiEffectSizeSub"></div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-num" id="kpiCatVI">—</div>
+          <div class="kpi-label">Independent variable categorization rate</div>
+          <div class="kpi-sub">Excluding N/A</div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-num" id="kpiDoublons">—</div>
+          <div class="kpi-label">Duplicate groups detected</div>
+          <div class="kpi-sub">Matching analysis records</div>
+        </div>
+
+        <div class="kpi-card orange">
+          <div class="kpi-num" id="kpiConcepts">—</div>
+          <div class="kpi-label">Total DEAB concepts</div>
+          <div class="kpi-sub">In the database</div>
         </div>
       </div>
-      <div class="chart-card">
-        <h3>Analyses par catégorie de VI</h3>
-        <div class="chart-wrapper">
-          <canvas id="esCatBarChart"></canvas>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Effect size distribution</h3>
+          <div class="chart-wrapper"><canvas id="esDonutChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Analyses by independent variable category</h3>
+          <div class="chart-wrapper"><canvas id="esCatBarChart"></canvas></div>
         </div>
       </div>
-    </div>
 
-    <!-- Graphiques par direction de relation (facteurs de risque / protecteurs) -->
-    <div class="charts-grid">
-      <div class="chart-card">
-        <h3>Répartition de l'effectSize — Facteurs de risque (+)</h3>
-        <div class="chart-wrapper">
-          <canvas id="esDonutChartRisque"></canvas>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Effect size distribution — Risk factors (+)</h3>
+          <div class="chart-wrapper"><canvas id="esDonutChartRisque"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Analyses by independent variable category — Risk factors (+)</h3>
+          <div class="chart-wrapper"><canvas id="esCatBarChartRisque"></canvas></div>
         </div>
       </div>
-      <div class="chart-card">
-        <h3>Analyses par catégorie de VI — Facteurs de risque (+)</h3>
-        <div class="chart-wrapper">
-          <canvas id="esCatBarChartRisque"></canvas>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Effect size distribution — Protective factors (-)</h3>
+          <div class="chart-wrapper"><canvas id="esDonutChartProtecteur"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Analyses by independent variable category — Protective factors (-)</h3>
+          <div class="chart-wrapper"><canvas id="esCatBarChartProtecteur"></canvas></div>
         </div>
       </div>
-    </div>
-    <div class="charts-grid">
-      <div class="chart-card">
-        <h3>Répartition de l'effectSize — Facteurs protecteurs (-)</h3>
-        <div class="chart-wrapper">
-          <canvas id="esDonutChartProtecteur"></canvas>
-        </div>
-      </div>
-      <div class="chart-card">
-        <h3>Analyses par catégorie de VI — Facteurs protecteurs (-)</h3>
-        <div class="chart-wrapper">
-          <canvas id="esCatBarChartProtecteur"></canvas>
-        </div>
-      </div>
-    </div>
 
-    <!-- EffectSize global -->
-    <div class="section">
-      <h3>Répartition globale de l'effectSize (analyses simples)</h3>
-      <table>
-        <thead><tr><th>Catégorie</th><th class="right">Nb</th><th class="right">%</th></tr></thead>
-        <tbody id="esGlobalTable"></tbody>
-      </table>
-      <div id="esNonClasseWrap" style="display:none; margin-top:16px">
-        <h4 style="margin:0 0 8px 0; font-size:0.95em; color:#566573">Détail des analyses non applicables (N.A)</h4>
-        <table>
-          <thead><tr><th>Raison</th><th class="right">Nb</th><th class="right">%</th></tr></thead>
-          <tbody id="esNonClasseTable"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- EffectSize par catégorie VI -->
-    <div class="section">
-      <h3>EffectSize par catégorie de variable indépendante (analyses simples)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Catégorie VI</th>
-            <th class="right">Strong</th>
-            <th class="right">Moderate</th>
-            <th class="right">Weak</th>
-            <th class="right">Negligible</th>
-            <th class="right">Total</th>
-            <th class="right">%</th>
-          </tr>
-        </thead>
-        <tbody id="esCatTable"></tbody>
-      </table>
-    </div>
-
-    <!-- EffectSize par sous-classe -->
-    <div class="section">
-      <h3>EffectSize par sous-classe niveau 2</h3>
-      <div id="esSubTables"></div>
-    </div>
-
-    <!-- Analyses complexes -->
-    <div class="section" id="complexSection" style="display:none">
-      <h3>Analyses complexes — vue d'ensemble</h3>
-      <div class="grid2" style="gap:20px; margin-bottom:16px;">
-        <div>
+      <section class="section">
+        <h3>Overall effect size distribution (simple analyses)</h3>
+        <div class="table-scroll">
           <table>
-            <thead><tr><th>Indicateur</th><th class="right">N</th></tr></thead>
-            <tbody id="cxOverviewTable"></tbody>
+            <thead>
+              <tr><th>Category</th><th class="right">Count</th><th class="right">%</th></tr>
+            </thead>
+            <tbody id="esGlobalTable"></tbody>
           </table>
         </div>
-        <div>
+
+        <div id="esNonClasseWrap" style="display:none; margin-top:16px;">
+          <h4>Breakdown of analyses with no applicable effect size</h4>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Reason</th><th class="right">Count</th><th class="right">%</th></tr>
+              </thead>
+              <tbody id="esNonClasseTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h3>Effect size by independent variable category (simple analyses)</h3>
+        <div class="table-scroll">
           <table>
-            <thead><tr><th>Type d'analyse (top 10)</th><th class="right">N</th></tr></thead>
-            <tbody id="cxTypesTable"></tbody>
+            <thead>
+              <tr>
+                <th>Independent variable category</th>
+                <th class="right">Strong</th>
+                <th class="right">Moderate</th>
+                <th class="right">Weak</th>
+                <th class="right">Negligible</th>
+                <th class="right">Total</th>
+                <th class="right">%</th>
+              </tr>
+            </thead>
+            <tbody id="esCatTable"></tbody>
           </table>
         </div>
-      </div>
-      <div class="grid2" style="gap:20px; margin-bottom:16px;">
-        <div>
-          <table>
-            <thead><tr><th>Top médiateurs</th><th class="right">N</th></tr></thead>
-            <tbody id="cxMediatTable"></tbody>
-          </table>
+      </section>
+
+      <section class="section">
+        <h3>Effect size by level 2 subclass</h3>
+        <div id="esSubTables"></div>
+      </section>
+
+      <section class="section" id="complexSection" style="display:none;">
+        <h3>Complex analyses — overview</h3>
+
+        <div class="grid2">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Metric</th><th class="right">N</th></tr></thead>
+              <tbody id="cxOverviewTable"></tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Top 10 analysis types</th><th class="right">N</th></tr></thead>
+              <tbody id="cxTypesTable"></tbody>
+            </table>
+          </div>
         </div>
-        <div>
-          <table>
-            <thead><tr><th>Top modérateurs</th><th class="right">N</th></tr></thead>
-            <tbody id="cxModeratTable"></tbody>
-          </table>
+
+        <div class="grid2">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Top mediators</th><th class="right">N</th></tr></thead>
+              <tbody id="cxMediatTable"></tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Top moderators</th><th class="right">N</th></tr></thead>
+              <tbody id="cxModeratTable"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div id="cxChemins" style="font-size:13px;"></div>
+
+        <div id="cxChemins"></div>
+      </section>
+
+      <section class="section">
+        <h3>Data quality</h3>
+        <div id="qualityAlerts"></div>
+      </section>
     </div>
+  </main>
 
-    <!-- Alertes qualité -->
-    <div class="section">
-      <h3>Qualité des données</h3>
-      <div id="qualityAlerts"></div>
-    </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="./js/api-config.js"></script>
 
-  </div>
-</div>
+  <script>
+    const numberFormat = new Intl.NumberFormat('en-US');
+    const chartInstances = new Map();
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="./js/api-config.js"></script>
-<script>
-const COLORS = { strong: '#1a5276', moderate: '#2e86c1', weak: '#85c1e9', negligible: '#d6eaf8', ns: '#f39c12', na: '#bdc3c7', nonClasse: '#7f8c8d' };
-const COLORS_TEXT = { strong: 'white', moderate: 'white', weak: '#1a3a5c', negligible: '#1a3a5c', ns: 'white', na: '#1a3a5c', nonClasse: 'white' };
-const NON_CLASSE_REASONS = [
-  'non classifiable (R2, deltaR2, autre format)',
-  'non standardisee (hors -1..1)',
-  'valeur malformee',
-  'vide',
-];
-let esDonutInstance = null;
-let esCatBarInstance = null;
+    const effectSizes = [
+      { key: 'strong', label: 'Strong', color: '#1a5276' },
+      { key: 'moderate', label: 'Moderate', color: '#2e86c1' },
+      { key: 'weak', label: 'Weak', color: '#85c1e9' },
+      { key: 'negligible', label: 'Negligible', color: '#d6eaf8' }
+    ];
 
-function loadStats() {
-  const btn = document.getElementById('btnRun');
-  const spinner = document.getElementById('spinner');
-  const content = document.getElementById('content');
-  const errorBox = document.getElementById('errorBox');
+    const missingEffectReasons = new Map([
+      ['non classifiable (R2, deltaR2, autre format)', 'Cannot be classified (R², ΔR², or another format)'],
+      ['non standardisee (hors -1..1)', 'Non-standardized (outside −1 to 1)'],
+      ['valeur malformee', 'Invalid value format'],
+      ['vide', 'Missing value']
+    ]);
 
-  btn.disabled = true;
-  spinner.classList.add('active');
-  content.style.display = 'none';
-  errorBox.style.display = 'none';
+    const complexLabels = new Map([
+      ['Total analyses complexes', 'Total complex analyses'],
+      ['Avec mediateur renseigne', 'With a reported mediator'],
+      ['Avec moderateur renseigne', 'With a reported moderator'],
+      ['Avec mediateur ET moderateur', 'With both a mediator and a moderator']
+    ]);
 
-  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  const base = window.API_BASE_URL || (isLocal ? `http://${window.location.hostname}:8005` : ''); // passerelle en production
+    function escapeHTML(value) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(value).replace(/[&<>"']/g, char => entities[char]);
+    }
 
-  fetch('stats')
-    .then(r => r.json())
-    .then(data => {
-      spinner.classList.remove('active');
-      btn.disabled = false;
-      if (!data.success) {
-        errorBox.textContent = 'Erreur : ' + data.error;
+    function getNumber(text, label) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = text.match(new RegExp(`^\\s*${escaped}[ \\t]+(\\d+)`, 'm'));
+      return match ? Number(match[1]) : null;
+    }
+
+    function percentage(value, total) {
+      return total > 0 ? Math.round(value / total * 100) : 0;
+    }
+
+    function formatNumber(value) {
+      return value == null ? '—' : numberFormat.format(value);
+    }
+
+    function readSection(report, heading) {
+      const match = report.match(heading);
+      if (!match) return '';
+
+      const content = report.slice(match.index + match[0].length);
+      const nextSection = content.search(/\n\n {2}[A-Z]|\n\n={3,}/);
+      return nextSection === -1 ? content : content.slice(0, nextSection);
+    }
+
+    function readCategoryRows(section) {
+      return section.split('\n').flatMap(line => {
+        const match = line.match(/^\s{2}(.+?)\s{2,}(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/);
+        if (!match) return [];
+
+        const [, label, strong, moderate, weak, negligible, total] = match;
+        return [{
+          label: label.trim(),
+          values: [strong, moderate, weak, negligible].map(Number),
+          total: Number(total)
+        }];
+      });
+    }
+
+    function readKeyValueRows(section) {
+      return section.split('\n').flatMap(line => {
+        const match = line.match(/^\s{2}(.+?)\s{2,}(\d+)\s*$/);
+        return match ? [{ label: match[1].trim(), value: Number(match[2]) }] : [];
+      });
+    }
+
+    function renderKeyValueTable(id, rows, emptyMessage) {
+      document.getElementById(id).innerHTML = rows.length
+        ? rows.map(({ label, value }) =>
+            `<tr><td>${escapeHTML(label)}</td><td class="right">${formatNumber(value)}</td></tr>`
+          ).join('')
+        : `<tr><td colspan="2" class="unavailable">${escapeHTML(emptyMessage)}</td></tr>`;
+    }
+
+    async function loadStats() {
+      const button = document.getElementById('btnRun');
+      const spinner = document.getElementById('spinner');
+      const content = document.getElementById('content');
+      const errorBox = document.getElementById('errorBox');
+
+      button.disabled = true;
+      spinner.classList.add('active');
+      content.style.display = 'none';
+      errorBox.style.display = 'none';
+
+      try {
+        const response = await fetch('/stats');
+        if (!response.ok) {
+          throw new Error(`The statistics server returned HTTP ${response.status}.`);
+        }
+
+        const data = await response.json();
+        if (!data.success || typeof data.output !== 'string') {
+          throw new Error(data.error || 'The statistics report is unavailable.');
+        }
+
+        // Show the dashboard before Chart.js measures the canvases.
+        content.style.display = 'block';
+        renderStats(data.output.replace(/\r\n/g, '\n'));
+
+        const timestamp = new Date(data.timestamp);
+        document.getElementById('lastRun').textContent =
+          Number.isNaN(timestamp.getTime())
+            ? 'Statistics loaded.'
+            : `Last updated: ${timestamp.toLocaleString('en-US')}`;
+      } catch (error) {
+        content.style.display = 'none';
+        errorBox.textContent = `Could not load statistics: ${error.message}`;
         errorBox.style.display = 'block';
+      } finally {
+        spinner.classList.remove('active');
+        button.disabled = false;
+      }
+    }
+
+    function renderStats(report) {
+      // These French headings are emitted by stats_bdd.py.
+      const totalAnalyses = getNumber(report, 'Analyses (total)');
+      const simpleAnalyses = getNumber(report, 'Analyses simples');
+      const complexAnalyses = getNumber(report, 'Analyses complexes');
+
+      const viSection = readSection(report, /^ {2}CATEGORISATION VI$/m);
+      const effectSection = readSection(report, /^ {2}EFFECTSIZE \(analyses simples[^\n]*\)$/m);
+      const recordedEffects = getNumber(effectSection, 'Total effectSize peuple');
+      const coverage = getNumber(effectSection, 'Couverture (sur simples)');
+      const categoryRate = getNumber(viSection, 'Taux categorisation (hors N.A.)');
+
+      const conceptCount = getNumber(report, 'Total concepts ACAD');
+      const cycleCount = getNumber(report, 'Cycles skos:broader');
+      const duplicateGroups = getNumber(report, 'Vrais doublons (+ direction+valeur+n=)');
+
+      document.getElementById('kpiAnalyses').textContent = formatNumber(totalAnalyses);
+      document.getElementById('kpiAnalysesSub').textContent =
+        simpleAnalyses !== null && complexAnalyses !== null
+          ? `${formatNumber(simpleAnalyses)} simple / ${formatNumber(complexAnalyses)} complex`
+          : '';
+      document.getElementById('kpiEffectSize').textContent = coverage === null ? '—' : `${coverage}%`;
+      document.getElementById('kpiEffectSizeSub').textContent =
+        recordedEffects === null ? '' : `${formatNumber(recordedEffects)} recorded effect size values`;
+      document.getElementById('kpiCatVI').textContent = categoryRate === null ? '—' : `${categoryRate}%`;
+      document.getElementById('kpiConcepts').textContent = formatNumber(conceptCount);
+      document.getElementById('kpiDoublons').textContent = formatNumber(duplicateGroups);
+
+      const strengths = effectSizes.map(item => ({
+        ...item,
+        count: getNumber(effectSection, item.key) ?? 0
+      }));
+      const classifiedTotal = strengths.reduce((sum, item) => sum + item.count, 0);
+
+      const missingSection = readSection(report, /^ {2}EFFECTSIZE NON CLASSE[^\n]*$/m);
+      const unclassifiedTotal = getNumber(missingSection, 'Total non classe') ?? 0;
+      const notSignificant = getNumber(effectSection, 'N.S.') ?? 0;
+      const notApplicable = (getNumber(effectSection, 'N.A.') ?? 0) + unclassifiedTotal;
+
+      const distribution = [...strengths];
+      if (notSignificant > 0) {
+        distribution.push({ label: 'Not significant (N.S.)', count: notSignificant, color: '#f39c12' });
+      }
+      if (notApplicable > 0) {
+        distribution.push({ label: 'Not applicable (N/A)', count: notApplicable, color: '#bdc3c7' });
+      }
+
+      const distributionTotal = distribution.reduce((sum, item) => sum + item.count, 0);
+      document.getElementById('esGlobalTable').innerHTML = effectSection
+        ? distribution.map(item => `
+            <tr>
+              <td>${escapeHTML(item.label)}</td>
+              <td class="right">${formatNumber(item.count)}</td>
+              <td class="right">${percentage(item.count, distributionTotal)}%</td>
+            </tr>`).join('')
+        : '<tr><td colspan="3" class="unavailable">Effect size data unavailable.</td></tr>';
+
+      const reasonRows = Array.from(missingEffectReasons, ([key, label]) => ({
+        label,
+        count: getNumber(missingSection, key) ?? 0
+      })).filter(row => row.count > 0);
+
+      document.getElementById('esNonClasseWrap').style.display = reasonRows.length ? 'block' : 'none';
+      document.getElementById('esNonClasseTable').innerHTML = reasonRows.map(({ label, count }) => `
+        <tr>
+          <td>${escapeHTML(label)}</td>
+          <td class="right">${formatNumber(count)}</td>
+          <td class="right">${percentage(count, unclassifiedTotal)}%</td>
+        </tr>`).join('');
+
+      const categories = readCategoryRows(
+        readSection(report, /^ {2}EFFECTSIZE PAR CATEGORIE DE VI \(analyses simples\)$/m)
+      );
+
+      document.getElementById('esCatTable').innerHTML = categories.length
+        ? categories.map(row => renderCategoryRow(row, classifiedTotal)).join('')
+        : '<tr><td colspan="7" class="unavailable">No category results available.</td></tr>';
+
+      renderSubclasses(report);
+      renderComplexAnalyses(report);
+      renderQuality(duplicateGroups, cycleCount);
+      renderCharts(report, distribution, categories);
+      updateStoredSummary(totalAnalyses, duplicateGroups, cycleCount);
+    }
+
+    function renderCategoryRow(row, denominator = null) {
+      const numericCells = row.values.map(value =>
+        `<td class="right">${formatNumber(value)}</td>`
+      ).join('');
+      const shareCell = denominator === null
+        ? ''
+        : `<td class="right">${percentage(row.total, denominator)}%</td>`;
+
+      return `<tr>
+        <td>${escapeHTML(row.label)}</td>
+        ${numericCells}
+        <td class="right"><strong>${formatNumber(row.total)}</strong></td>
+        ${shareCell}
+      </tr>`;
+    }
+
+    function renderSubclasses(report) {
+      const match = report.match(
+        /^ {2}EFFECTSIZE PAR SOUS-CLASSE NIVEAU 2[^\n]*\n([\s\S]*?)(?=^ {2}EFFECTSIZE RISQUE|^ {2}VI PAR CATEGORIE|$(?![\s\S]))/m
+      );
+      const section = match?.[1] ?? '';
+      const groups = section.split(/^ {2}>> /m).slice(1);
+
+      const output = groups.map(group => {
+        const heading = group.match(/^(.+?)\s+\(total: (\d+)\)/);
+        if (!heading) return '';
+
+        const rows = readCategoryRows(group);
+        const [, title, total] = heading;
+        return `<div class="subclass-group">
+          <h4>${escapeHTML(title.trim())} (${formatNumber(Number(total))} analyses)</h4>
+          <div class="table-scroll">
+            <table>
+              <thead><tr>
+                <th>Subclass</th>
+                <th class="right">Strong</th>
+                <th class="right">Moderate</th>
+                <th class="right">Weak</th>
+                <th class="right">Negligible</th>
+                <th class="right">Total</th>
+              </tr></thead>
+              <tbody>${rows.map(row => renderCategoryRow(row)).join('')}</tbody>
+            </table>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('esSubTables').innerHTML =
+        output || '<p class="unavailable">No subclass results available.</p>';
+    }
+
+    function renderComplexAnalyses(report) {
+      const section = document.getElementById('complexSection');
+      const overview = readSection(report, /^ {2}ANALYSES COMPLEXES — VUE D'ENSEMBLE$/m);
+      section.style.display = overview ? '' : 'none';
+      if (!overview) return;
+
+      renderKeyValueTable('cxOverviewTable', readKeyValueRows(overview).map(row => ({
+        ...row,
+        label: complexLabels.get(row.label) ?? row.label
+      })), 'No complex analysis totals available.');
+
+      const tables = [
+        ['cxTypesTable', /^ {2}TYPES D'ANALYSES COMPLEXES[^\n]*$/m, 'No analysis types reported.'],
+        ['cxMediatTable', /^ {2}TOP MEDIATEURS[^\n]*$/m, 'No mediators reported.'],
+        ['cxModeratTable', /^ {2}TOP MODERATEURS[^\n]*$/m, 'No moderators reported.']
+      ];
+
+      tables.forEach(([id, heading, emptyMessage]) => {
+        renderKeyValueTable(id, readKeyValueRows(readSection(report, heading)), emptyMessage);
+      });
+
+      const pathways = readSection(report, /^ {2}TOP CHEMINS DE MEDIATION[^\n]*$/m)
+        .split('\n')
+        .flatMap(line => {
+          const match = line.match(/\[(.+?)\] --\[(.+?)\]--> \[(.+?)\].*\(n=(\d+)\)/);
+          if (!match) return [];
+
+          const [, factor, mediator, outcome, count] = match;
+          return [`<div class="mediation-path">
+            ${escapeHTML(factor)} → <strong>${escapeHTML(mediator)}</strong> →
+            ${escapeHTML(outcome)} (${formatNumber(Number(count))} analyses)
+          </div>`];
+        });
+
+      document.getElementById('cxChemins').innerHTML = pathways.length
+        ? `<h4>Most frequent mediation pathways (IV → Mediator → DV)</h4>${pathways.join('')}`
+        : '<p class="unavailable">No mediation pathways reported.</p>';
+    }
+
+    function renderQuality(duplicateGroups, cycles) {
+      const duplicateMessage = duplicateGroups === null
+        ? '<div class="alert">Duplicate check unavailable.</div>'
+        : duplicateGroups > 0
+          ? `<div class="alert">⚠ Duplicate groups detected: ${formatNumber(duplicateGroups)}.</div>`
+          : '<div class="alert ok">✓ No duplicate groups detected.</div>';
+
+      const cycleMessage = cycles === null
+        ? '<div class="alert">SKOS cycle check unavailable.</div>'
+        : cycles > 0
+          ? `<div class="alert">⚠ SKOS cycles detected: ${formatNumber(cycles)}.</div>`
+          : '<div class="alert ok">✓ No cycles in the SKOS hierarchy.</div>';
+
+      document.getElementById('qualityAlerts').innerHTML = duplicateMessage + cycleMessage;
+    }
+
+    function renderCharts(report, distribution, categories) {
+      chartInstances.forEach(chart => chart.destroy());
+      chartInstances.clear();
+
+      if (typeof Chart !== 'function') {
+        document.querySelectorAll('.chart-wrapper').forEach(wrapper => {
+          if (!wrapper.querySelector('.unavailable')) {
+            wrapper.insertAdjacentHTML(
+              'beforeend',
+              '<p class="unavailable">Chart unavailable. See the tables below.</p>'
+            );
+          }
+          const canvas = wrapper.querySelector('canvas');
+          if (canvas) canvas.hidden = true;
+        });
         return;
       }
-      document.getElementById('lastRun').textContent = 'Dernière mise à jour : ' + new Date(data.timestamp).toLocaleString('fr-FR');
-      renderStats(data.output);
-      content.style.display = 'block';
-    })
-    .catch(err => {
-      spinner.classList.remove('active');
-      btn.disabled = false;
-      errorBox.textContent = 'Impossible de contacter le serveur : ' + err.message;
-      errorBox.style.display = 'block';
-    });
-}
 
-function parseValue(text, label) {
-  const re = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+(\\d+)');
-  const m = text.match(re);
-  return m ? parseInt(m[1]) : null;
-}
+      drawDonut('esDonutChart', distribution);
+      drawCategoryChart('esCatBarChart', categories);
 
-function parsePct(text, label) {
-  const re = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+(\\d+)%');
-  const m = text.match(re);
-  return m ? m[1] + '%' : null;
-}
+      const directions = [
+        {
+          donut: 'esDonutChartRisque',
+          bar: 'esCatBarChartRisque',
+          effectHeading: /^ {2}EFFECTSIZE RISQUE \(relations positives\) \(analyses simples\)$/m,
+          categoryHeading: /^ {2}EFFECTSIZE PAR CATEGORIE DE VI RISQUE \(relations positives\) \(analyses simples\)$/m
+        },
+        {
+          donut: 'esDonutChartProtecteur',
+          bar: 'esCatBarChartProtecteur',
+          effectHeading: /^ {2}EFFECTSIZE PROTECTEUR \(relations negatives\) \(analyses simples\)$/m,
+          categoryHeading: /^ {2}EFFECTSIZE PAR CATEGORIE DE VI PROTECTEUR \(relations negatives\) \(analyses simples\)$/m
+        }
+      ];
 
-function renderStats(output) {
-  // KPIs
-  const analyses = parseValue(output, 'Analyses (total)');
-  const simples = parseValue(output, 'Analyses simples');
-  const complexes = parseValue(output, 'Analyses complexes');
-  const esTotal = parseValue(output, 'Total effectSize peuple');
-  const couverture = parsePct(output, 'Couverture (sur simples)');
-  const catVI = parsePct(output, 'Taux categorisation (hors N.A.)');
-  const concepts = parseValue(output, 'Total concepts ACAD');
+      directions.forEach(({ donut, bar, effectHeading, categoryHeading }) => {
+        const effectSection = readSection(report, effectHeading);
+        drawDonut(donut, effectSizes.map(item => ({
+          ...item,
+          count: getNumber(effectSection, item.key) ?? 0
+        })));
+        drawCategoryChart(bar, readCategoryRows(readSection(report, categoryHeading)));
+      });
+    }
 
-  document.getElementById('kpiAnalyses').textContent = analyses?.toLocaleString('fr-FR') || '—';
-  document.getElementById('kpiAnalysesSub').textContent = simples && complexes ? `${simples.toLocaleString('fr-FR')} simples / ${complexes.toLocaleString('fr-FR')} complexes` : '';
-  document.getElementById('kpiEffectSize').textContent = couverture || '—';
-  document.getElementById('kpiEffectSizeSub').textContent = esTotal ? `${esTotal.toLocaleString('fr-FR')} analyses renseignées` : '';
-  document.getElementById('kpiCatVI').textContent = catVI || '—';
-  document.getElementById('kpiConcepts').textContent = concepts?.toLocaleString('fr-FR') || '—';
-
-  // EffectSize global (weak/moderate/strong/negligible/N.S./N.A. + non classifiees agregees)
-  // Recherche limitee a la section EFFECTSIZE (pas tout le texte), car "N.A." apparait
-  // aussi ailleurs dans la sortie (ex. "VD pointant vers N.A.") et matcherait le mauvais nombre.
-  const esSectionMatch = output.match(/EFFECTSIZE \(analyses simples[\s\S]*?Couverture \(sur simples\)\s*\d+%/);
-  const esSection = esSectionMatch ? esSectionMatch[0] : output;
-  const esStrengthLabels = ['weak', 'moderate', 'strong', 'negligible'];
-  const esData = {};
-  esStrengthLabels.forEach(l => { esData[l] = parseValue(esSection, l); });
-  // esSum = uniquement les 4 niveaux de force (weak/moderate/strong/negligible) —
-  // ne pas ajouter N.S./N.A. ici, c'est aussi le denominateur du tableau "par categorie VI"
-  // plus bas, qui ne compte que les relations significatives et classifiees.
-  const esSum = Object.values(esData).reduce((a, b) => (a || 0) + (b || 0), 0);
-
-  // N.S. / N.A. : comptes separement, affiches dans le graphique/tableau global uniquement.
-  const esNS = parseValue(esSection, 'N.S.') || 0;
-  const esNA = parseValue(esSection, 'N.A.') || 0;
-
-  // Detail des raisons "non classifiees" (section EFFECTSIZE NON CLASSE)
-  const nonClasseData = {};
-  NON_CLASSE_REASONS.forEach(r => { nonClasseData[r] = parseValue(output, r) || 0; });
-  const nonClasseTotal = parseValue(output, 'Total non classe') || 0;
-
-  // Total dedie a la repartition globale (donut + tableau global) uniquement.
-  const distTotal = esSum + esNS + esNA + nonClasseTotal;
-
-  // N.A. et "non classifiee" sont fusionnes en une seule categorie affichee :
-  // les deux designent des analyses sans force d'effet exploitable (valeur
-  // absente, ou presente mais dans un format non convertible en strong/moderate/weak).
-  const naTotal = esNA + nonClasseTotal;
-
-  const allLabels = esStrengthLabels
-    .concat(esNS ? ['ns'] : [])
-    .concat(naTotal ? ['na'] : []);
-  const allData = Object.assign({}, esData, { ns: esNS, na: naTotal });
-  const displayName = { weak: 'weak', moderate: 'moderate', strong: 'strong', negligible: 'negligible', ns: 'N.S. (non significatif)', na: 'Non applicable (N.A)' };
-
-  let globalRows = '';
-  allLabels.forEach(l => {
-    const n = allData[l] || 0;
-    const pct = distTotal ? Math.round(n / distTotal * 100) : 0;
-    globalRows += `<tr><td style="text-transform:capitalize">${displayName[l]}</td><td class="right">${n.toLocaleString('fr-FR')}</td><td class="right">${pct}%</td></tr>`;
-  });
-  document.getElementById('esGlobalTable').innerHTML = globalRows;
-
-  // Detail des 3-4 raisons sous le tableau global
-  const wrap = document.getElementById('esNonClasseWrap');
-  if (nonClasseTotal > 0) {
-    wrap.style.display = 'block';
-    let reasonRows = '';
-    NON_CLASSE_REASONS.forEach(r => {
-      const n = nonClasseData[r] || 0;
-      if (!n) return;
-      const pct = nonClasseTotal ? Math.round(n / nonClasseTotal * 100) : 0;
-      reasonRows += `<tr><td>${r}</td><td class="right">${n.toLocaleString('fr-FR')}</td><td class="right">${pct}%</td></tr>`;
-    });
-    document.getElementById('esNonClasseTable').innerHTML = reasonRows;
-  } else {
-    wrap.style.display = 'none';
-  }
-
-  // EffectSize par catégorie
-  const catSection = output.match(/EFFECTSIZE PAR CATEGORIE DE VI[\s\S]*?(?=\n\n  [A-Z]|\n\n  VI PAR)/);
-  if (catSection) {
-    const lines = catSection[0].split('\n').filter(l => l.trim() && !l.includes('---') && !l.includes('Categorie') && !l.includes('EFFECTSIZE'));
-    let catRows = '';
-    let catTotal = [0,0,0,0,0];
-    lines.forEach(line => {
-      const m = line.match(/^\s{2}(.+?)\s{2,}(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/);
-      if (m) {
-        const [, name, s, mo, w, n, tot] = m;
-        const pct = esSum ? Math.round(parseInt(tot) / esSum * 100) : 0;
-        catRows += `<tr class="cat"><td>${name.trim()}</td><td class="right">${s}</td><td class="right">${mo}</td><td class="right">${w}</td><td class="right">${n}</td><td class="right"><strong>${tot}</strong></td><td class="right">${pct}%</td></tr>`;
-        catTotal = catTotal.map((v, i) => v + parseInt([0,s,mo,w,n,tot][i+1]||0));
-      }
-    });
-    document.getElementById('esCatTable').innerHTML = catRows;
-  }
-
-  // EffectSize par sous-classe
-  const subSection = output.match(/EFFECTSIZE PAR SOUS-CLASSE NIVEAU 2[\s\S]*?(?=\n  VI PAR CATEGORIE)/);
-  if (subSection) {
-    const blocks = subSection[0].split(/>> /g).slice(1);
-    let html = '';
-    blocks.forEach(block => {
-      const titleM = block.match(/^(.+?)\s+\(total: (\d+)\)/);
-      if (!titleM) return;
-      const [, title, total] = titleM;
-      html += `<div style="margin-bottom:20px"><div style="font-weight:600; color:#1a3a5c; margin-bottom:8px; font-size:14px;">▸ ${title.trim()} <span style="font-weight:400; color:#888; font-size:12px;">(${parseInt(total).toLocaleString('fr-FR')} analyses)</span></div>`;
-      html += '<table><thead><tr><th>Sous-classe</th><th class="right">Strong</th><th class="right">Moderate</th><th class="right">Weak</th><th class="right">Negligible</th><th class="right">Total</th></tr></thead><tbody>';
-      const rows = block.split('\n').slice(3);
-      rows.forEach(row => {
-        const m = row.match(/^\s{4}(.+?)\s{2,}(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/);
-        if (m) {
-          const [, name, s, mo, w, n, tot] = m;
-          html += `<tr class="sub"><td>${name.trim()}</td><td class="right">${s}</td><td class="right">${mo}</td><td class="right">${w}</td><td class="right">${n}</td><td class="right"><strong>${tot}</strong></td></tr>`;
+    function drawDonut(id, items) {
+      const total = items.reduce((sum, item) => sum + item.count, 0);
+      drawChart(id, total > 0, {
+        type: 'doughnut',
+        data: {
+          labels: items.map(item => item.label),
+          datasets: [{
+            data: items.map(item => item.count),
+            backgroundColor: items.map(item => item.color),
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.label}: ${formatNumber(ctx.raw)} (${percentage(ctx.raw, total)}%)`
+              }
+            }
+          }
         }
       });
-      html += '</tbody></table></div>';
-    });
-    document.getElementById('esSubTables').innerHTML = html || '<p style="color:#888">Données non disponibles</p>';
-  }
-
-  // Graphiques
-  renderCharts(esData, distTotal, output, nonClasseTotal, esNS, esNA);
-
-  // Analyses complexes
-  renderComplexes(output);
-
-  // Qualité
-  const cycles = parseValue(output, 'Cycles skos:broader');
-  const doublons = parseValue(output, 'Vrais doublons');
-  let qualHtml = '';
-  qualHtml += `<div class="alert ok">✓ Doublons détectés : ${doublons ?? 0} — aucun vrai doublon dans la base de données.</div>`;
-  if (cycles && cycles > 0) {
-    qualHtml += `<div class="alert">⚠ ${cycles} cycle(s) détecté(s) dans la hiérarchie SKOS — à corriger.</div>`;
-  } else {
-    qualHtml += `<div class="alert ok">✓ Aucun cycle dans la hiérarchie SKOS.</div>`;
-  }
-  document.getElementById('qualityAlerts').innerHTML = qualHtml;
-
-  // Enrichir la dernière entrée d'historique avec le nombre d'analyses
-  if (analyses) {
-    const history = JSON.parse(localStorage.getItem('updateHistory') || '[]');
-    if (history.length > 0 && !history[0].analyses) {
-      history[0].analyses = analyses;
-      localStorage.setItem('updateHistory', JSON.stringify(history));
     }
-  }
 
-  // Stocker le résumé qualité pour le bandeau de l'accueil
-  localStorage.setItem('qualitySummary', JSON.stringify({
-    timestamp: new Date().toISOString(),
-    analyses: analyses ?? 0,
-    cycles: cycles ?? 0,
-    doublons: doublons ?? 0,
-  }));
-}
-
-function parseSection(output, header, nextHeader) {
-  const re = new RegExp(header + '[\\s\\S]*?(?=' + (nextHeader || '$'), '');
-  const m = output.match(re);
-  return m ? m[0] : '';
-}
-
-function parseKeyValue(text) {
-  const rows = [];
-  text.split('\n').forEach(line => {
-    const m = line.match(/^\s{2}(.+?)\s{2,}(\d+)/);
-    if (m && !line.includes('---')) rows.push({ label: m[1].trim(), n: parseInt(m[2]) });
-  });
-  return rows;
-}
-
-function renderComplexes(output) {
-  const section = document.getElementById('complexSection');
-  const cxBlock = output.match(/ANALYSES COMPLEXES[^=]*/s);
-  if (!cxBlock) { section.style.display = 'none'; return; }
-  const cx = cxBlock[0];
-  section.style.display = '';
-
-  // Vue d'ensemble
-  const overview = cx.match(/VUE D'ENSEMBLE[\s\S]*?(?=\n\n  [A-Z])/);
-  if (overview) {
-    const rows = parseKeyValue(overview[0]);
-    document.getElementById('cxOverviewTable').innerHTML = rows.map(r =>
-      `<tr><td>${r.label}</td><td class="right"><strong>${r.n.toLocaleString('fr-FR')}</strong></td></tr>`
-    ).join('');
-  }
-
-  // Types
-  const typesBlock = cx.match(/TYPES D'ANALYSES COMPLEXES[\s\S]*?(?=\n\n  [A-Z])/);
-  if (typesBlock) {
-    const rows = parseKeyValue(typesBlock[0]);
-    document.getElementById('cxTypesTable').innerHTML = rows.map(r =>
-      `<tr><td>${r.label}</td><td class="right">${r.n}</td></tr>`
-    ).join('');
-  }
-
-  // Médiateurs
-  const medBlock = cx.match(/TOP MEDIATEURS[\s\S]*?(?=\n\n  [A-Z])/);
-  if (medBlock) {
-    const rows = parseKeyValue(medBlock[0]);
-    document.getElementById('cxMediatTable').innerHTML = rows.map(r =>
-      `<tr><td>${r.label}</td><td class="right">${r.n}</td></tr>`
-    ).join('') || '<tr><td colspan="2" style="color:#888">Aucun médiateur renseigné</td></tr>';
-  }
-
-  // Modérateurs
-  const modBlock = cx.match(/TOP MODERATEURS[\s\S]*?(?=\n\n  [A-Z])/);
-  if (modBlock) {
-    const rows = parseKeyValue(modBlock[0]);
-    document.getElementById('cxModeratTable').innerHTML = rows.map(r =>
-      `<tr><td>${r.label}</td><td class="right">${r.n}</td></tr>`
-    ).join('') || '<tr><td colspan="2" style="color:#888">Aucun modérateur renseigné</td></tr>';
-  }
-
-  // Chemins de médiation
-  const chemBlock = cx.match(/TOP CHEMINS DE MEDIATION[\s\S]*?(?=\n\n  [A-Z]|\n\n={3})/);
-  if (chemBlock) {
-    const chemLines = chemBlock[0].split('\n').filter(l => l.includes('--[') && l.includes('-->'));
-    if (chemLines.length > 0) {
-      let html = '<div style="font-weight:600;color:#1a3a5c;margin-bottom:8px;font-size:14px;">Chemins de médiation les plus fréquents (VI → Médiateur → VD)</div>';
-      html += '<div style="font-family:monospace;font-size:12px;line-height:1.8;">';
-      chemLines.forEach(l => {
-        const m = l.match(/\[(.+?)\] --\[(.+?)\]--> \[(.+?)\].*\(n=(\d+)\)/);
-        if (m) {
-          html += `<div style="margin-bottom:2px;padding:3px 6px;background:#f0f7ff;border-radius:4px;margin-bottom:4px;">
-            <span style="color:#2e6da4">${m[1].trim()}</span>
-            <span style="color:#888"> → </span>
-            <span style="color:#8e44ad;font-weight:600">${m[2].trim()}</span>
-            <span style="color:#888"> → </span>
-            <span style="color:#e74c3c">${m[3].trim()}</span>
-            <span style="float:right;color:#888">${m[4]} analyse(s)</span>
-          </div>`;
+    function drawCategoryChart(id, rows) {
+      drawChart(id, rows.some(row => row.total > 0), {
+        type: 'bar',
+        data: {
+          labels: rows.map(row => row.label.replace(/_/g, ' ')),
+          datasets: effectSizes.map((item, index) => ({
+            label: item.label,
+            data: rows.map(row => row.values[index]),
+            backgroundColor: item.color
+          }))
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            x: { stacked: true, beginAtZero: true },
+            y: { stacked: true }
+          }
         }
       });
-      html += '</div>';
-      document.getElementById('cxChemins').innerHTML = html;
     }
-  }
-}
 
-const directionChartInstances = {};
+    function drawChart(id, hasData, configuration) {
+      const canvas = document.getElementById(id);
+      const wrapper = canvas.parentElement;
+      wrapper.querySelector('.unavailable')?.remove();
+      canvas.hidden = !hasData;
 
-function extractSection(output, startLabelRegex) {
-  const re = new RegExp(startLabelRegex.source + '[\\s\\S]*?(?=\\r?\\n\\r?\\n  [A-Z]|$)', startLabelRegex.flags);
-  const m = output.match(re);
-  return m ? m[0] : '';
-}
-
-function parseValueIn(text, label) {
-  const re = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+(\\d+)');
-  const m = text.match(re);
-  return m ? parseInt(m[1]) : 0;
-}
-
-function renderDonut(canvasId, esCounts, nonClasseTotal) {
-  if (directionChartInstances[canvasId]) { directionChartInstances[canvasId].destroy(); }
-  const labels = ['Strong', 'Moderate', 'Weak', 'Negligible'];
-  const values = [esCounts.strong || 0, esCounts.moderate || 0, esCounts.weak || 0, esCounts.negligible || 0];
-  const colors = [COLORS.strong, COLORS.moderate, COLORS.weak, COLORS.negligible];
-  if (nonClasseTotal) {
-    labels.push('Non applicable (N.A)');
-    values.push(nonClasseTotal);
-    colors.push(COLORS.na);
-  }
-  const sum = values.reduce((a, b) => a + b, 0);
-  directionChartInstances[canvasId] = new Chart(document.getElementById(canvasId), {
-    type: 'doughnut',
-    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 2 }] },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 12 } } },
-        tooltip: { callbacks: { label: ctx => ` ${ctx.label} : ${ctx.raw.toLocaleString('fr-FR')} (${sum ? Math.round(ctx.raw/sum*100) : 0}%)` } }
+      if (hasData) {
+        chartInstances.set(id, new Chart(canvas, configuration));
+      } else {
+        wrapper.insertAdjacentHTML('beforeend', '<p class="unavailable">No data available for this chart.</p>');
       }
     }
-  });
-}
 
-function renderCatBarChart(canvasId, sectionText) {
-  if (directionChartInstances[canvasId]) { directionChartInstances[canvasId].destroy(); }
-  const catNames = [], catStrong = [], catModerate = [], catWeak = [], catNeg = [];
-  sectionText.split('\n').forEach(line => {
-    const m = line.match(/^\s{2}(.+?)\s{2,}(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/);
-    if (m) {
-      const [, name, s, mo, w, n] = m;
-      const label = name.trim().replace(/_/g, ' ');
-      catNames.push(label.length > 28 ? label.slice(0, 26) + '…' : label);
-      catStrong.push(parseInt(s));
-      catModerate.push(parseInt(mo));
-      catWeak.push(parseInt(w));
-      catNeg.push(parseInt(n));
-    }
-  });
-  if (catNames.length === 0) return;
-  directionChartInstances[canvasId] = new Chart(document.getElementById(canvasId), {
-    type: 'bar',
-    data: {
-      labels: catNames,
-      datasets: [
-        { label: 'Strong',     data: catStrong,   backgroundColor: COLORS.strong,     stack: 'es' },
-        { label: 'Moderate',   data: catModerate, backgroundColor: COLORS.moderate,   stack: 'es' },
-        { label: 'Weak',       data: catWeak,     backgroundColor: COLORS.weak,       stack: 'es' },
-        { label: 'Negligible', data: catNeg,      backgroundColor: COLORS.negligible, stack: 'es' }
-      ]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
-      scales: {
-        x: { stacked: true, ticks: { font: { size: 11 } } },
-        y: { stacked: true, ticks: { font: { size: 11 } } }
+    function updateStoredSummary(analyses, doublons, cycles) {
+      try {
+        const history = JSON.parse(localStorage.getItem('updateHistory') || '[]');
+        if (analyses !== null && history.length > 0 && history[0].analyses == null) {
+          history[0].analyses = analyses;
+          localStorage.setItem('updateHistory', JSON.stringify(history));
+        }
+
+        localStorage.setItem('qualitySummary', JSON.stringify({
+          timestamp: new Date().toISOString(),
+          analyses,
+          cycles,
+          doublons
+        }));
+      } catch (error) {
+        console.warn('Could not save the statistics summary locally:', error);
       }
     }
-  });
-}
+  </script>
 
-function renderCharts(esData, esSum, output, nonClasseTotal, esNS, esNA) {
-  // Détruire les instances précédentes si recalcul
-  if (esDonutInstance) { esDonutInstance.destroy(); esDonutInstance = null; }
-  if (esCatBarInstance) { esCatBarInstance.destroy(); esCatBarInstance = null; }
-
-  // --- Donut effectSize (toutes directions) ---
-  const donutLabels = ['Strong', 'Moderate', 'Weak', 'Negligible'];
-  const donutValues = [esData.strong || 0, esData.moderate || 0, esData.weak || 0, esData.negligible || 0];
-  const donutColors = [COLORS.strong, COLORS.moderate, COLORS.weak, COLORS.negligible];
-  if (esNS) {
-    donutLabels.push('N.S. (non significatif)');
-    donutValues.push(esNS);
-    donutColors.push(COLORS.ns);
-  }
-  const naTotal = esNA + nonClasseTotal;
-  if (naTotal) {
-    donutLabels.push('Non applicable (N.A)');
-    donutValues.push(naTotal);
-    donutColors.push(COLORS.na);
-  }
-  esDonutInstance = new Chart(document.getElementById('esDonutChart'), {
-    type: 'doughnut',
-    data: {
-      labels: donutLabels,
-      datasets: [{ data: donutValues, backgroundColor: donutColors, borderWidth: 2 }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 12 } } },
-        tooltip: { callbacks: { label: ctx => ` ${ctx.label} : ${ctx.raw.toLocaleString('fr-FR')} (${esSum ? Math.round(ctx.raw/esSum*100) : 0}%)` } }
-      }
-    }
-  });
-
-  // --- Barres catégories VI (toutes directions) ---
-  const catSection = output.match(/EFFECTSIZE PAR CATEGORIE DE VI[\s\S]*?(?=\n\n  [A-Z]|\n\n  VI PAR)/);
-  if (catSection) renderCatBarChart('esCatBarChart', catSection[0]);
-
-  // --- Facteurs de risque (relations +) ---
-  const risqueSection = extractSection(output, /EFFECTSIZE RISQUE \(relations positives\) \(analyses simples\)/);
-  renderDonut('esDonutChartRisque', {
-    strong: parseValueIn(risqueSection, 'strong'),
-    moderate: parseValueIn(risqueSection, 'moderate'),
-    weak: parseValueIn(risqueSection, 'weak'),
-    negligible: parseValueIn(risqueSection, 'negligible')
-  });
-  const catRisqueSection = extractSection(output, /EFFECTSIZE PAR CATEGORIE DE VI RISQUE \(relations positives\) \(analyses simples\)/);
-  renderCatBarChart('esCatBarChartRisque', catRisqueSection);
-
-  // --- Facteurs protecteurs (relations -) ---
-  const protecteurSection = extractSection(output, /EFFECTSIZE PROTECTEUR \(relations negatives\) \(analyses simples\)/);
-  renderDonut('esDonutChartProtecteur', {
-    strong: parseValueIn(protecteurSection, 'strong'),
-    moderate: parseValueIn(protecteurSection, 'moderate'),
-    weak: parseValueIn(protecteurSection, 'weak'),
-    negligible: parseValueIn(protecteurSection, 'negligible')
-  });
-  const catProtecteurSection = extractSection(output, /EFFECTSIZE PAR CATEGORIE DE VI PROTECTEUR \(relations negatives\) \(analyses simples\)/);
-  renderCatBarChart('esCatBarChartProtecteur', catProtecteurSection);
-}
-</script>
-
-<footer style="text-align:center; padding:16px; color:#aaa; font-size:12px; margin-top:40px;">
-  &copy; 2025 – IA-CAD. Tous droits réservés.
-</footer>
+  <footer>
+    &copy; 2025 – IA-CAD. All rights reserved.
+  </footer>
 </body>
 </html>

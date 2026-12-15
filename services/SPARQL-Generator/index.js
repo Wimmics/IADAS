@@ -1514,7 +1514,17 @@ async function executeMultipleSparqlUpdates(queries) {
   };
 }
 
+const scopingQueries = require('./scoping-queries');
+const validationQueries = require('./validation-queries');
+const relationshipQueries = require('./relationship-queries');
+
 function generateCompetenceQuery(questionId) {
+  const scopingQuery = scopingQueries.get(questionId);
+  if (scopingQuery) return scopingQuery;
+  const validationQuery = validationQueries.get(questionId);
+  if (validationQuery) return validationQuery;
+  const relationshipQuery = relationshipQueries.get(questionId);
+  if (relationshipQuery) return relationshipQuery;
 
   // Vérifications de base
   if (!questionId) {

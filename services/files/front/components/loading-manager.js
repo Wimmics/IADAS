@@ -29,7 +29,7 @@ class LoadingManager {
         console.log(' LoadingManager initialisé');
     }
 
-    show(title = "Chargement des données...") {
+    show(title = "Loading data…") {
         if (!this.overlay) {
             console.error(' LoadingManager pas encore initialisé');
             return;
@@ -121,21 +121,21 @@ class LoadingManager {
 
     // Méthodes pratiques pour les étapes communes
     startWarmup() {
-        this.updateStep('warmup', '🔥 Préparation de Fuseki...', 'active');
+        this.updateStep('warmup', '🔥 Preparing Fuseki…', 'active');
     }
 
     completeWarmup() {
-        this.updateStep('warmup', 'Fuseki prêt !', 'completed');
+        this.updateStep('warmup', 'Fuseki is ready!', 'completed');
     }
 
     startQuery(attempt = 1, maxAttempts = 3) {
-        this.updateStep('query', `🎯 Tentative ${attempt}/${maxAttempts}...`, 'active');
+        this.updateStep('query', `🎯 Attempt ${attempt}/${maxAttempts}…`, 'active');
     }
 
     completeQuery(resultCount = null) {
         const message = resultCount 
-            ? `✅ ${resultCount} résultats reçus !`
-            : '✅ Données reçues !';
+            ? `✅ ${resultCount} results received!`
+            : '✅ Data received!';
         this.updateStep('query', message, 'completed');
     }
 
@@ -144,11 +144,11 @@ class LoadingManager {
     }
 
     startParsing() {
-        this.updateStep('parsing', '📊 Traitement des résultats...', 'active');
+        this.updateStep('parsing', '📊 Processing results…', 'active');
     }
 
     completeParsing() {
-        this.updateStep('parsing', '✅ Graphique prêt !', 'completed');
+        this.updateStep('parsing', '✅ Graph is ready!', 'completed');
     }
 
     // Utilitaire pour gérer les erreurs

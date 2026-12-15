@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
             if (!response.ok) {
-                throw new Error(`Erreur serveur: ${response.status} ${response.statusText}`);
+                throw new Error(`Server error: ${response.status} ${response.statusText}`);
             }
 
             const data = await response.json();
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return data.results?.bindings || [];
 
         } catch (error) {
-            throw new Error(`Impossible de contacter le serveur: ${error.message}`);
+            throw new Error(`Could not reach the server: ${error.message}`);
         }
     }
 
@@ -145,14 +145,14 @@ LIMIT 10000`;
         analysesList.innerHTML = '';
 
         if (analyses.length === 0) {
-            analysesList.innerHTML = '<div class="no-results"> Aucune analyse trouvée</div>';
+            analysesList.innerHTML = '<div class="no-results"> No analyses found</div>';
             searchResults.style.display = 'block';
             return;
         }
 
 
         analyses.forEach(analysis => {
-            const analysisId = analysis.analysisId?.value || 'ID inconnu';
+            const analysisId = analysis.analysisId?.value || 'Unknown ID';
             const analysisURI = analysis.analysis?.value || '';
 
             const item = document.createElement('div');
@@ -164,10 +164,10 @@ LIMIT 10000`;
                 </div>
                 <div class="analysis-actions">
                     <button class="btn-select" onclick="selectAnalysisForEditing('${analysisId}')">
-                         Modifier cette analyse
+                         Edit this analysis
                     </button>
                     <button class="btn-delete" onclick="deleteAnalysis('${analysisId}')">
-                         Supprimer cette analyse
+                         Delete this analysis
                     </button>
                 </div>
             `;
@@ -588,12 +588,12 @@ WHERE {
         console.log('🗑️ Demande de suppression pour l\'analyse:', analysisId);
 
         // Confirmation de suppression
-        const confirmMessage = `Êtes-vous sûr de vouloir supprimer définitivement l'analyse ${analysisId} ?\n\nCette action est irréversible et supprimera :\n- L'analyse elle-même\n- Toutes ses données associées\n- Les relations avec l'article\n- Les données de population et sport\n- Les variables et statistiques\n\nTapez "SUPPRIMER" pour confirmer :`;
+        const confirmMessage = `Permanently delete analysis ${analysisId}?\n\nThis will delete the analysis and its associated data, including article links, population and sport data, variables, and statistics.\n\nType "SUPPRIMER" to confirm:`;
         
         const userConfirmation = prompt(confirmMessage);
         
         if (userConfirmation !== 'SUPPRIMER') {
-            showMessage('info', 'Suppression annulée');
+            showMessage('info', 'Deletion canceled');
             return;
         }
 
@@ -602,7 +602,7 @@ WHERE {
 
         try {
             clearMessages();
-            showMessage('info', `Suppression de l'analyse ${analysisId} en cours...`);
+            showMessage('info', `Deleting analysis ${analysisId}…`);
 
             // Générer la requête de suppression
             const deleteQuery = generateDeleteQuery(analysisId);
@@ -625,12 +625,12 @@ WHERE {
             );
 
             if (!response.ok) {
-                throw new Error(`Erreur serveur: ${response.status} ${response.statusText}`);
+                throw new Error(`Server error: ${response.status} ${response.statusText}`);
             }
 
             const result = await response.json();
             
-            showMessage('success', `✅ Analyse ${analysisId} supprimée avec succès !`);
+            showMessage('success', `✅ Analysis ${analysisId} deleted.`);
             
             // Rafraîchir la liste des analyses
             const currentSearchTerm = searchInput.value.trim();
@@ -645,8 +645,8 @@ WHERE {
             }
 
         } catch (error) {
-            console.error('💥 Erreur lors de la suppression:', error);
-            showMessage('error', `Erreur lors de la suppression: ${error.message}`);
+            console.error('💥 Could not delete the analysis:', error);
+            showMessage('error', `Could not delete the analysis: ${error.message}`);
         } finally {
             isLoading = false;
         }
@@ -794,7 +794,7 @@ WHERE {
 
         try {
             clearMessages();
-            showMessage('info', `Chargement des données de l'analyse ${analysisId}...`);
+            showMessage('info', `Loading analysis ${analysisId}…`);
 
             // Charger les données complètes
             const data = await loadCompleteAnalysisData(analysisId);
@@ -810,11 +810,11 @@ WHERE {
             showStep('edit');
 
             clearMessages();
-            showMessage('success', `Données chargées avec succès pour l'analyse ${analysisId}`);
+            showMessage('success', `Analysis ${analysisId} loaded.`);
 
         } catch (error) {
-            console.error('💥 Erreur lors du chargement:', error);
-            showMessage('error', `Erreur lors du chargement: ${error.message}`);
+            console.error('💥 Could not load the analysis:', error);
+            showMessage('error', `Could not load the analysis: ${error.message}`);
         } finally {
             isLoading = false;
         }
@@ -825,7 +825,7 @@ WHERE {
         const searchTerm = searchInput.value.trim();
 
         if (!searchTerm) {
-            showMessage('error', 'Veuillez saisir un ID d\'analyse à rechercher');
+            showMessage('error', 'Enter an analysis ID to search.');
             return;
         }
 
@@ -834,17 +834,17 @@ WHERE {
 
         try {
             clearMessages();
-            showMessage('info', 'Recherche en cours...');
+            showMessage('info', 'Searching…');
 
             const results = await searchAnalysesByIds(searchTerm);
             displaySearchResults(results);
 
             clearMessages();
-            showMessage('success', `${results.length} analyse(s) trouvée(s)`);
+            showMessage('success', `${results.length} analyses found`);
 
         } catch (error) {
-            console.error('💥 Erreur lors de la recherche:', error);
-            showMessage('error', `Erreur lors de la recherche: ${error.message}`);
+            console.error('💥 Search failed:', error);
+            showMessage('error', `Search failed: ${error.message}`);
         } finally {
             isLoading = false;
         }
@@ -857,17 +857,17 @@ WHERE {
 
         try {
             clearMessages();
-            showMessage('info', 'Chargement de toutes les analyses...');
+            showMessage('info', 'Loading all analyses…');
 
             const results = await getAllAnalyses();
             displaySearchResults(results);
 
             clearMessages();
-            showMessage('success', `${results.length} analyse(s) trouvée(s)`);
+            showMessage('success', `${results.length} analyses found`);
 
         } catch (error) {
-            console.error('💥 Erreur lors du chargement:', error);
-            showMessage('error', `Erreur lors du chargement: ${error.message}`);
+            console.error('💥 Could not load the analysis:', error);
+            showMessage('error', `Could not load the analysis: ${error.message}`);
         } finally {
             isLoading = false;
         }
@@ -892,7 +892,7 @@ WHERE {
         <!DOCTYPE html>
         <html>
         <head>
-            <title>Prévisualisation - Modifications analyse ${data.analysisId}</title>
+            <title>Preview changes — Analysis ${data.analysisId}</title>
             <style>
                 body { font-family: Arial, sans-serif; margin: 20px; }
                 .section { margin-bottom: 30px; border: 1px solid #ddd; padding: 15px; border-radius: 8px; }
@@ -905,65 +905,65 @@ WHERE {
             </style>
         </head>
         <body>
-            <h1> Prévisualisation des modifications</h1>
+            <h1> Preview changes</h1>
             <p><strong>Analyse ID:</strong> ${data.analysisId}</p>
             
             <div class="section">
                 <h2> Article</h2>
                 <div class="field"><label>DOI:</label><span class="${data.doi === 'N.A.' ? 'na' : ''}">${data.doi}</span></div>
-                <div class="field"><label>Titre:</label><span class="${data.title === 'N.A.' ? 'na' : ''}">${data.title}</span></div>
-                <div class="field"><label>Auteurs:</label><span class="${data.authors === 'N.A.' ? 'na' : ''}">${data.authors}</span></div>
+                <div class="field"><label>Title:</label><span class="${data.title === 'N.A.' ? 'na' : ''}">${data.title}</span></div>
+                <div class="field"><label>Authors:</label><span class="${data.authors === 'N.A.' ? 'na' : ''}">${data.authors}</span></div>
                 <div class="field"><label>Journal:</label><span class="${data.journal === 'N.A.' ? 'na' : ''}">${data.journal}</span></div>
-                <div class="field"><label>Année:</label><span class="${data.year === 'N.A.' ? 'na' : ''}">${data.year}</span></div>
-                <div class="field"><label>Pays:</label><span class="${data.country === 'N.A.' ? 'na' : ''}">${data.country}</span></div>
+                <div class="field"><label>Year:</label><span class="${data.year === 'N.A.' ? 'na' : ''}">${data.year}</span></div>
+                <div class="field"><label>Country:</label><span class="${data.country === 'N.A.' ? 'na' : ''}">${data.country}</span></div>
             </div>
             
             <div class="section">
-                <h2> Analyse</h2>
-                <div class="field"><label>Type d'analyse:</label><span class="${data.typeOfAnalysis === 'N.A.' ? 'na' : ''}">${data.typeOfAnalysis}</span></div>
-                <div class="field"><label>Multiplicité:</label><span class="${data.analysisMultiplicity === 'N.A.' ? 'na' : ''}">${data.analysisMultiplicity}</span></div>
+                <h2> Analysis</h2>
+                <div class="field"><label>Analysis type:</label><span class="${data.typeOfAnalysis === 'N.A.' ? 'na' : ''}">${data.typeOfAnalysis}</span></div>
+                <div class="field"><label>Multiplicity:</label><span class="${data.analysisMultiplicity === 'N.A.' ? 'na' : ''}">${data.analysisMultiplicity}</span></div>
                 <div class="field"><label>Conclusions:</label><span class="${data.authorConclusion === 'N.A.' ? 'na' : ''}">${data.authorConclusion}</span></div>
             </div>
             
             <div class="section">
                 <h2> Population</h2>
-                <div class="field"><label>Taille échantillon:</label><span class="${data.sampleSize === 'N.A.' ? 'na' : ''}">${data.sampleSize}</span></div>
-                <div class="field"><label>Genre:</label><span class="${data.gender === 'N.A.' ? 'na' : ''}">${data.gender}</span></div>
+                <div class="field"><label>Sample size:</label><span class="${data.sampleSize === 'N.A.' ? 'na' : ''}">${data.sampleSize}</span></div>
+                <div class="field"><label>Gender:</label><span class="${data.gender === 'N.A.' ? 'na' : ''}">${data.gender}</span></div>
                 <div class="field"><label>Description:</label><span class="${data.population === 'N.A.' ? 'na' : ''}">${data.population}</span></div>
             </div>
             
             <div class="section">
                 <h2> Sport</h2>
-                <div class="field"><label>Nom:</label><span class="${data.sportName === 'N.A.' ? 'na' : ''}">${data.sportName}</span></div>
-                <div class="field"><label>Niveau:</label><span class="${data.sportLevel === 'N.A.' ? 'na' : ''}">${data.sportLevel}</span></div>
+                <div class="field"><label>Name:</label><span class="${data.sportName === 'N.A.' ? 'na' : ''}">${data.sportName}</span></div>
+                <div class="field"><label>Level:</label><span class="${data.sportLevel === 'N.A.' ? 'na' : ''}">${data.sportLevel}</span></div>
             </div>
             
             <div class="section">
                 <h2> Variables</h2>
-                <h3>Variable Dépendante</h3>
-                <div class="field"><label>VD:</label><span class="${data.vdName === 'N.A.' ? 'na' : ''}">${data.vdName}</span></div>
-                <div class="field"><label>Catégorie VD:</label><span class="${data.vdCategory === 'N.A.' ? 'na' : ''}">${data.vdCategory}</span></div>
+                <h3>Dependent variable</h3>
+                <div class="field"><label>DV:</label><span class="${data.vdName === 'N.A.' ? 'na' : ''}">${data.vdName}</span></div>
+                <div class="field"><label>DV category:</label><span class="${data.vdCategory === 'N.A.' ? 'na' : ''}">${data.vdCategory}</span></div>
                 
-                <h3>Variable Indépendante</h3>
-                <div class="field"><label>VI:</label><span class="${data.viName === 'N.A.' ? 'na' : ''}">${data.viName}</span></div>
-                <div class="field"><label>Catégorie VI:</label><span class="${data.viCategory === 'N.A.' ? 'na' : ''}">${data.viCategory}</span></div>
+                <h3>Independent variable</h3>
+                <div class="field"><label>IV:</label><span class="${data.viName === 'N.A.' ? 'na' : ''}">${data.viName}</span></div>
+                <div class="field"><label>IV category:</label><span class="${data.viCategory === 'N.A.' ? 'na' : ''}">${data.viCategory}</span></div>
             </div>
             
             <div class="section">
-                <h2> Relations statistiques</h2>
-                <div class="field"><label>Coefficient r:</label><span class="${data.degreR === 'N.A.' ? 'na' : ''}">${data.degreR}</span></div>
-                <div class="field"><label>Valeur p:</label><span class="${data.degreP === 'N.A.' ? 'na' : ''}">${data.degreP}</span></div>
+                <h2> Statistical relationships</h2>
+                <div class="field"><label>Correlation coefficient (r):</label><span class="${data.degreR === 'N.A.' ? 'na' : ''}">${data.degreR}</span></div>
+                <div class="field"><label>p-value:</label><span class="${data.degreP === 'N.A.' ? 'na' : ''}">${data.degreP}</span></div>
                 <div class="field"><label>Beta:</label><span class="${data.degreBeta === 'N.A.' ? 'na' : ''}">${data.degreBeta}</span></div>
-                <div class="field"><label>Résultat:</label><span class="${data.resultatRelation === 'N.A.' ? 'na' : ''}">${data.resultatRelation}</span></div>
+                <div class="field"><label>Outcome:</label><span class="${data.resultatRelation === 'N.A.' ? 'na' : ''}">${data.resultatRelation}</span></div>
             </div>
             
             <div class="section">
-                <h2> Médiateurs et Modérateurs</h2>
-                <div class="field"><label>Médiateur:</label><span class="${data.mediator === 'N.A.' ? 'na' : ''}">${data.mediator}</span></div>
-                <div class="field"><label>Modérateur:</label><span class="${data.moderator === 'N.A.' ? 'na' : ''}">${data.moderator}</span></div>
+                <h2> Mediators and moderators</h2>
+                <div class="field"><label>Mediator:</label><span class="${data.mediator === 'N.A.' ? 'na' : ''}">${data.mediator}</span></div>
+                <div class="field"><label>Moderator:</label><span class="${data.moderator === 'N.A.' ? 'na' : ''}">${data.moderator}</span></div>
             </div>
             
-            <button onclick="window.close()" style="padding: 10px 20px; background: #2980b9; color: white; border: none; border-radius: 5px; margin-top: 20px;">Fermer la prévisualisation</button>
+            <button onclick="window.close()" style="padding: 10px 20px; background: #2980b9; color: white; border: none; border-radius: 5px; margin-top: 20px;">Close preview</button>
         </body>
         </html>`;
 
@@ -980,7 +980,7 @@ WHERE {
 
         try {
             clearMessages();
-            showMessage('info', 'Génération des requêtes de modification...');
+            showMessage('info', 'Generating update queries…');
 
             const formData = collectFormData();
 
@@ -990,7 +990,7 @@ WHERE {
 
 
             // Envoyer au serveur
-            showMessage('info', 'Envoi des modifications au serveur...');
+            showMessage('info', 'Sending changes to the server…');
 
             const response = await fetch(
                 'update-analysis', // passerelle en production
@@ -1017,14 +1017,14 @@ WHERE {
                 const totalCount = result.results?.totalQueries || 0;
 
                 if (response.status === 200) {
-                    showMessage('success', `✅ Analyse modifiée avec succès ! ${successCount} objets mis à jour.`);
+                    showMessage('success', `✅ Analysis updated successfully. ${successCount} objects updated.`);
                     
                     // Mettre à jour la date de dernière mise à jour
                     if (typeof window.updateHomePageDate === 'function') {
                         window.updateHomePageDate();
                     }
                 } else {
-                    showMessage('warning', `⚠️ Modification partielle : ${successCount}/${totalCount} objets mis à jour.`);
+                    showMessage('warning', `⚠️ Partial update: ${successCount}/${totalCount} objects updated.`);
                 }
 
                 // Mettre à jour les données actuelles
@@ -1032,7 +1032,7 @@ WHERE {
 
                 // Proposer de retourner à la recherche
                 setTimeout(() => {
-                    if (confirm('Modification terminée ! Voulez-vous retourner à la recherche pour modifier une autre analyse ?')) {
+                    if (confirm('Changes saved. Return to search to edit another analysis?')) {
                         showStep('selection');
                         modifyForm.reset();
                         clearMessages();
@@ -1041,13 +1041,13 @@ WHERE {
 
             } else {
                 // Erreur
-                showMessage('error', `❌ Erreur lors de la modification: ${result.message || 'Erreur inconnue'}`);
+                showMessage('error', `❌ Could not update the analysis: ${result.message || 'Unknown error'}`);
                 console.error('Détails de l\'erreur:', result);
             }
 
         } catch (error) {
             console.error('💥 Erreur lors de la sauvegarde:', error);
-            showMessage('error', `Erreur de connexion: ${error.message}`);
+            showMessage('error', `Connection error: ${error.message}`);
         } finally {
             isLoading = false;
         }
@@ -1093,7 +1093,7 @@ LIMIT 1`;
 
         } catch (error) {
             console.error(' Erreur de connexion serveur:', error);
-            showMessage('error', 'Impossible de se connecter au serveur SPARQL. Vérifiez que le serveur est démarré sur le port 8003.');
+            showMessage('error', 'Could not connect to the SPARQL server. Check that it is running on port 8003.');
         }
     }
 

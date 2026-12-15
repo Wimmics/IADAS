@@ -46,19 +46,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function handleFileSelection(file, fileType, uploadZone) {
         if (!file.name.endsWith('.csv')) {
-            alert('Seuls les fichiers CSV sont acceptés');
+            alert('Only CSV files are accepted.');
             return;
         }
         const expectedNames = { sport: 'Sport-Hierarchy.csv', class: 'Class-Hierarchy-V1.csv', data: 'IA-DAS-Data.csv' };
         if (!file.name.includes(expectedNames[fileType].split('.')[0])) {
-            const confirmed = confirm(`Le fichier ne correspond pas au nom attendu (${expectedNames[fileType]}).\nVoulez-vous continuer ?`);
+            const confirmed = confirm(`The file name does not match the expected name (${expectedNames[fileType]}).\nContinue?`);
             if (!confirmed) return;
         }
         uploadedFiles[fileType] = file;
         uploadZone.classList.add('uploaded');
         uploadZone.querySelector('.upload-status').textContent = `✅ ${file.name} (${formatFileSize(file.size)})`;
         checkAllFilesUploaded();
-        logToConsole(`Fichier ${fileType} prêt : ${file.name}`);
+        logToConsole(`File ready (${fileType}): ${file.name}`);
     }
 
     function formatFileSize(bytes) {
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function checkAllFilesUploaded() {
         const allUploaded = uploadedFiles.sport && uploadedFiles.class && uploadedFiles.data;
         rebuildBtn.disabled = !allUploaded;
-        if (allUploaded) logToConsole('Tous les fichiers sont prêts — cliquez sur "Valider les données"');
+        if (allUploaded) logToConsole('All files are ready. Click "Validate data".');
     }
 
     // ================== VALIDATION ==================
@@ -131,8 +131,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     async function runValidation() {
         rebuildBtn.disabled = true;
-        rebuildBtn.textContent = 'Analyse en cours...';
-        logToConsole('Lecture et analyse des fichiers CSV...');
+        rebuildBtn.textContent = 'Validating…';
+        logToConsole('Reading and checking the CSV files…');
 
         try {
             const [dataText, classText, currentFusekiState] = await Promise.all([
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 'Dietary restraint',
             ]);
 
-            // Classer les VD inconnues : casse différente / synonyme altLabel / vraiment absentes
+            // Classer les unknown dependent variables : casse différente / synonyme altLabel / vraiment absentes
             const IGNORED_VDS = new Set(['N.A.', 'n.a.', 'NA', 'N/A', 'n/a', '-', '']);
             const caseMismatch = []; // { inData, inHierarchy }
             const knownAltLabels = [];
@@ -208,9 +208,9 @@ document.addEventListener('DOMContentLoaded', function() {
             });
 
         } catch (err) {
-            logToConsole(`Erreur lors de la validation : ${err.message}`);
+            logToConsole(`Validation error: ${err.message}`);
             rebuildBtn.disabled = false;
-            rebuildBtn.textContent = 'Valider les données';
+            rebuildBtn.textContent = 'Validate data';
         }
     }
 
@@ -221,23 +221,23 @@ document.addEventListener('DOMContentLoaded', function() {
         let verdictClass, verdictText;
         if (hasErrors) {
             verdictClass = 'verdict-error';
-            verdictText = `Erreurs critiques détectées — colonnes obligatoires manquantes`;
+            verdictText = `Validation failed: required columns are missing.`;
         } else if (hasWarnings) {
             verdictClass = 'verdict-warning';
-            verdictText = `Fichier acceptable avec avertissements — vérifiez les points signalés`;
+            verdictText = `The file can be imported. Review the warnings below.`;
         } else {
             verdictClass = 'verdict-ok';
-            verdictText = `Fichier valide — prêt pour la reconstruction`;
+            verdictText = `Validation passed. Ready to rebuild.`;
         }
 
         const caseMismatchHtml = r.caseMismatch.length > 0 ? `
             <div class="unknown-variables mismatch">
-                <h4>Problèmes de casse (${r.caseMismatch.length}) — même concept, orthographe différente</h4>
-                <p style="font-size:12px;color:#7b6000;margin-bottom:8px;">Ces VD existent dans la hiérarchie mais avec une casse différente. Correction recommandée dans IA-DAS-Data.csv.</p>
+                <h4>Capitalization differences (${r.caseMismatch.length}) — same concept with different capitalization</h4>
+                <p style="font-size:12px;color:#7b6000;margin-bottom:8px;">These dependent variables exist in the hierarchy with different capitalization. Update the spellings in IA-DAS-Data.csv.</p>
                 <table style="width:100%;font-size:13px;border-collapse:collapse;">
                     <tr style="font-weight:bold;border-bottom:1px solid #e0c070;">
-                        <td style="padding:4px 8px;">Dans les données</td>
-                        <td style="padding:4px 8px;">Dans la hiérarchie</td>
+                        <td style="padding:4px 8px;">In the data</td>
+                        <td style="padding:4px 8px;">In the hierarchy</td>
                     </tr>
                     ${r.caseMismatch.map(m => `
                     <tr style="border-bottom:1px solid #ffeeba;">
@@ -249,15 +249,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const knownAltLabelsHtml = r.knownAltLabels.length > 0 ? `
             <div class="unknown-variables altlabel">
-                <h4>Synonymes connus via altLabel (${r.knownAltLabels.length}) — OK, déjà enregistrés dans l'ontologie</h4>
-                <p style="font-size:12px;color:#1a5276;margin-bottom:8px;">Ces VD ne sont pas dans la hiérarchie CSV mais ont un <code>skos:altLabel</code> dans l'ontologie. Elles sont reconnues.</p>
+                <h4>Recognized alternative labels (${r.knownAltLabels.length}) — already recognized by the ontology</h4>
+                <p style="font-size:12px;color:#1a5276;margin-bottom:8px;">These dependent variables have a <code>skos:altLabel</code> in the ontology and are recognized even though they are absent from the CSV hierarchy.</p>
                 <ul>${r.knownAltLabels.map(v => `<li>${v}</li>`).join('')}</ul>
             </div>` : '';
 
         const trulyAbsentHtml = r.trulyAbsent.length > 0 ? `
             <div class="unknown-variables absent">
-                <h4>VD absentes de la hiérarchie (${r.trulyAbsent.length}) — à valider avec les encadrantes</h4>
-                <p style="font-size:12px;color:#856404;margin-bottom:8px;">Ces VD n'ont aucune correspondance dans Class-Hierarchy-V1.csv. Vérifier si elles doivent être ajoutées.</p>
+                <h4>Dependent variables missing from the hierarchy (${r.trulyAbsent.length}) — review with the research supervisors</h4>
+                <p style="font-size:12px;color:#856404;margin-bottom:8px;">These dependent variables have no match in Class-Hierarchy-V1.csv. Check whether they should be added.</p>
                 <ul>${r.trulyAbsent.slice(0, 20).map(v => `<li>${v}</li>`).join('')}
                     ${r.trulyAbsent.length > 20 ? `<li style="font-style:italic">...et ${r.trulyAbsent.length - 20} autres</li>` : ''}
                 </ul>
@@ -270,18 +270,18 @@ document.addEventListener('DOMContentLoaded', function() {
             const fmt = n => n > 0 ? `+${n}` : `${n}`;
             const cls = n => n > 0 ? 'delta-plus' : n < 0 ? 'delta-minus' : 'delta-zero';
             return `<div class="comparison-card">
-                <h3>Comparaison avec l'état actuel de la base</h3>
+                <h3>Comparison with the current dataset</h3>
                 <div class="comparison-grid">
                     <div class="compare-col">
-                        <div class="compare-label">Actuellement dans Fuseki</div>
+                        <div class="compare-label">Currently in Fuseki</div>
                         <div class="compare-value">${curr.analyses.toLocaleString()} analyses</div>
-                        <div class="compare-value">${curr.concepts.toLocaleString()} concepts ACAD</div>
+                        <div class="compare-value">${curr.concepts.toLocaleString()} DEAB concepts</div>
                     </div>
                     <div class="compare-arrow">→</div>
                     <div class="compare-col">
-                        <div class="compare-label">Nouveau fichier</div>
+                        <div class="compare-label">New dataset</div>
                         <div class="compare-value">${r.nbAnalyses.toLocaleString()} analyses</div>
-                        <div class="compare-value">${r.uniqueACADS.length.toLocaleString()} ACADS uniques</div>
+                        <div class="compare-value">${r.uniqueACADS.length.toLocaleString()} Unique DEAB outcomes</div>
                     </div>
                     <div class="compare-col">
                         <div class="compare-label">Delta</div>
@@ -301,46 +301,46 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
                 <div class="stat-card">
                     <div class="stat-number">${r.uniqueVDs.length}</div>
-                    <div class="stat-label">VD uniques</div>
+                    <div class="stat-label">Unique dependent variables</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-number">${r.uniqueVIs.length}</div>
-                    <div class="stat-label">VI uniques</div>
+                    <div class="stat-label">Unique independent variables</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-number">${r.uniqueACADS.length}</div>
-                    <div class="stat-label">ACADS uniques</div>
+                    <div class="stat-label">Unique DEAB outcomes</div>
                 </div>
             </div>
 
             <div class="validation-checks">
                 ${r.missingCols.length > 0
-                    ? `<div class="check-item error"><span class="check-icon">✗</span>Colonnes manquantes : ${r.missingCols.join(', ')}</div>`
-                    : `<div class="check-item ok"><span class="check-icon">✓</span>Toutes les colonnes obligatoires sont présentes</div>`
+                    ? `<div class="check-item error"><span class="check-icon">✗</span>Missing columns: ${r.missingCols.join(', ')}</div>`
+                    : `<div class="check-item ok"><span class="check-icon">✓</span>All required columns are present</div>`
                 }
                 ${r.emptyVD > 0
-                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.emptyVD} ligne(s) sans VD (variable dépendante vide)</div>`
-                    : `<div class="check-item ok"><span class="check-icon">✓</span>Aucune ligne sans VD</div>`
+                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.emptyVD} rows without a dependent variable</div>`
+                    : `<div class="check-item ok"><span class="check-icon">✓</span>Every row has a dependent variable</div>`
                 }
                 ${r.emptyVI > 0
-                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.emptyVI} ligne(s) sans VI (variable indépendante vide)</div>`
-                    : `<div class="check-item ok"><span class="check-icon">✓</span>Aucune ligne sans VI</div>`
+                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.emptyVI} rows without an independent variable</div>`
+                    : `<div class="check-item ok"><span class="check-icon">✓</span>Every row has an independent variable</div>`
                 }
                 ${r.emptyACADS > 0
-                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.emptyACADS} ligne(s) sans ACADS</div>`
-                    : `<div class="check-item ok"><span class="check-icon">✓</span>Aucune ligne sans ACADS</div>`
+                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.emptyACADS} rows without a DEAB outcome</div>`
+                    : `<div class="check-item ok"><span class="check-icon">✓</span>Every row has a DEAB outcome</div>`
                 }
                 ${r.caseMismatch.length > 0
-                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.caseMismatch.length} VD avec problème de casse (concept existant mais orthographe différente)</div>`
+                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.caseMismatch.length} dependent variables with capitalization differences</div>`
                     : ''
                 }
                 ${r.knownAltLabels.length > 0
-                    ? `<div class="check-item info"><span class="check-icon">ℹ</span>${r.knownAltLabels.length} VD reconnue(s) comme synonyme(s) (skos:altLabel)</div>`
+                    ? `<div class="check-item info"><span class="check-icon">ℹ</span>${r.knownAltLabels.length} dependent variables recognized as alternative labels (skos:altLabel)</div>`
                     : ''
                 }
                 ${r.trulyAbsent.length > 0
-                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.trulyAbsent.length} VD absente(s) de la hiérarchie ACAD</div>`
-                    : `<div class="check-item ok"><span class="check-icon">✓</span>Toutes les VD reconnues dans la hiérarchie ACAD</div>`
+                    ? `<div class="check-item warning"><span class="check-icon">⚠</span>${r.trulyAbsent.length} dependent variables missing from the DEAB hierarchy</div>`
+                    : `<div class="check-item ok"><span class="check-icon">✓</span>All dependent variables are recognized in the DEAB hierarchy</div>`
                 }
             </div>
 
@@ -353,10 +353,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         validationSection.style.display = 'block';
         validationSection.scrollIntoView({ behavior: 'smooth' });
-        rebuildBtn.textContent = 'Valider les données';
+        rebuildBtn.textContent = 'Validate data';
         rebuildBtn.disabled = false;
 
-        logToConsole(`Validation terminée : ${r.nbAnalyses} analyses, ${r.trulyAbsent.length} VD inconnues, ${r.emptyVD + r.emptyVI} champs vides`);
+        logToConsole(`Validation complete: ${r.nbAnalyses} analyses, ${r.trulyAbsent.length} unknown dependent variables, ${r.emptyVD + r.emptyVI} empty fields`);
     }
 
     // ================== RECONSTRUCTION ==================
@@ -366,8 +366,8 @@ document.addEventListener('DOMContentLoaded', function() {
         progressSection.style.display = 'block';
         confirmRebuildBtn.disabled = true;
 
-        consoleContent.textContent = 'Initialisation de la reconstruction...\n';
-        updateProgress(0, 'Préparation...');
+        consoleContent.textContent = 'Starting the rebuild…\n';
+        updateProgress(0, 'Preparing…');
 
         try {
             const formData = new FormData();
@@ -375,8 +375,8 @@ document.addEventListener('DOMContentLoaded', function() {
             formData.append('classHierarchy', uploadedFiles.class);
             formData.append('mainData', uploadedFiles.data);
 
-            logToConsole('Upload des fichiers CSV vers le serveur...');
-            updateProgress(10, 'Upload des fichiers...');
+            logToConsole('Uploading CSV files to the server…');
+            updateProgress(10, 'Uploading files…');
 
             const response = await fetch('rebuild-ontology', {
     method: 'POST',
@@ -386,7 +386,7 @@ document.addEventListener('DOMContentLoaded', function() {
     body: formData
 });
 
-            if (!response.ok) throw new Error(`Erreur serveur: ${response.status} ${response.statusText}`);
+            if (!response.ok) throw new Error(`Server error: ${response.status} ${response.statusText}`);
 
             const reader = response.body?.getReader();
             const decoder = new TextDecoder();
@@ -398,8 +398,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
         } catch (error) {
-            logToConsole(`ERREUR: ${error.message}`);
-            updateProgress(0, 'Erreur !');
+            logToConsole(`ERROR: ${error.message}`);
+            updateProgress(0, 'Error');
             confirmRebuildBtn.disabled = false;
         }
     }
@@ -422,12 +422,12 @@ document.addEventListener('DOMContentLoaded', function() {
     function processProgressLine(line) {
         try {
             const data = JSON.parse(line);
-            if (data.progress !== undefined) updateProgress(data.progress, data.message || 'En cours...');
+            if (data.progress !== undefined) updateProgress(data.progress, data.message || 'In progress…');
             if (data.log) logToConsole(data.log);
-            if (data.error) logToConsole(`ERREUR: ${data.error}`);
+            if (data.error) logToConsole(`ERROR: ${data.error}`);
             if (data.success) {
-                updateProgress(100, 'Reconstruction terminée !');
-                logToConsole('Reconstruction terminée avec succès !');
+                updateProgress(100, 'Rebuild complete!');
+                logToConsole('Rebuild completed successfully.');
                 // Enregistrer l'entrée dans l'historique
                 const now = new Date().toISOString();
                 localStorage.setItem('lastOntologyUpdate', now);
@@ -446,7 +446,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }).catch(() => {});
                 setTimeout(() => {
-                    alert('Ontologie reconstruite avec succès !\nVous pouvez maintenant utiliser la nouvelle ontologie.');
+                    alert('The ontology was rebuilt successfully.\nThe new ontology is ready to use.');
                     window.location.href = './index.html';
                 }, 2000);
             }
@@ -457,14 +457,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function handleReconstructionResult(result) {
         if (result.success) {
-            updateProgress(100, 'Terminé !');
-            logToConsole('Reconstruction terminée avec succès !');
+            updateProgress(100, 'Done!');
+            logToConsole('Rebuild completed successfully.');
             setTimeout(() => {
-                alert('Ontologie reconstruite !');
+                alert('Ontology rebuilt!');
                 window.location.href = './update-page.html';
             }, 1000);
         } else {
-            logToConsole(`Erreur: ${result.error || 'Erreur inconnue'}`);
+            logToConsole(`Erreur: ${result.error || 'Unknown error'}`);
             updateProgress(0, 'Erreur');
             confirmRebuildBtn.disabled = false;
         }
@@ -493,7 +493,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     confirmRebuildBtn.addEventListener('click', () => {
         const confirmed = confirm(
-            'ATTENTION !\n\nCette opération va COMPLÈTEMENT remplacer l\'ontologie existante.\nToutes les données actuelles seront SUPPRIMÉES.\n\nÊtes-vous absolument certain de vouloir continuer ?'
+            'WARNING!\n\nThis operation will completely replace the existing ontology.\nAll current data will be permanently deleted.\n\nAre you sure you want to continue?'
         );
         if (confirmed) startReconstruction();
     });
@@ -504,7 +504,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     cancelBtn.addEventListener('click', () => {
-        if (confirm('Annuler et retourner à la page de mise à jour ?')) {
+        if (confirm('Cancel and return to the update page?')) {
             window.location.href = './update-page.html';
         }
     });

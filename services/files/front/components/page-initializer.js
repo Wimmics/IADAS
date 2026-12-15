@@ -22,20 +22,20 @@ class PageInitializer {
         try {
             
             // Afficher le loading d'initialisation
-            window.loadingManager.show("Initialisation de IA-CAD...");
-            window.loadingManager.updateStep('warmup', 'Réveil de Fuseki...', 'active');
+            window.loadingManager.show("Starting IA-CAD…");
+            window.loadingManager.updateStep('warmup', 'Connecting to Fuseki…', 'active');
             
             // 1. Réveiller Fuseki avec la première requête
             await this.wakeupFuseki();
             window.loadingManager.completeWarmup();
             
             // 2. Tester avec une deuxième requête
-            window.loadingManager.updateStep('query', 'Test de fonctionnement...', 'active');
+            window.loadingManager.updateStep('query', 'Checking the connection…', 'active');
             await this.testFusekiStability();
             window.loadingManager.completeQuery();
             
             // 3. Préparer l'interface
-            window.loadingManager.updateStep('parsing', 'Préparation de l\'interface...', 'active');
+            window.loadingManager.updateStep('parsing', 'Preparing the interface…', 'active');
             await this.prepareInterface();
             window.loadingManager.completeParsing();
             
@@ -56,13 +56,13 @@ class PageInitializer {
             console.error(' Stack:', error.stack);
             
             window.loadingManager.showError(
-                'Erreur d\'initialisation', 
-                'Impossible de connecter à la base de données. Rechargez la page.'
+                'Initialization error', 
+                'Could not connect to the database. Reload the page.'
             );
             
             // Proposer un retry
             setTimeout(() => {
-                if (confirm('Réessayer l\'initialisation ?')) {
+                if (confirm('Retry initialization?')) {
                     this.initPromise = null;
                     this.initializePage();
                 }
@@ -169,7 +169,7 @@ class PageInitializer {
         // Petit toast de confirmation
         const toast = document.createElement('div');
         toast.className = 'ready-toast';
-        toast.innerHTML = '✅ IA-CAD est prêt à utiliser !';
+        toast.innerHTML = '✅ IA-CAD is ready to use!';
         toast.style.cssText = `
             position: fixed;
             top: 20px;

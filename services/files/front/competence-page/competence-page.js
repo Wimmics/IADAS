@@ -281,12 +281,12 @@ async function rechercherCompetence(data) {
         
         // Fallback : créer une requête approximative à partir des données de la question
         if (!sparqlQuery && data) {
-            sparqlQuery = `# Requête générée pour la compétence :
-# Question: ${data.questionText || 'Question prédéfinie'}
-# Type: ${data.category || 'Recherche de compétences'}
+            sparqlQuery = `# Generated guided query:
+# Question: ${data.questionText || 'Predefined question'}
+# Type: ${data.category || 'Guided query'}
 
-# La requête SPARQL exacte n'est pas retournée par le serveur.
-# Voici une représentation approximative :
+# The server did not return the exact SPARQL query.
+# Approximate query:
 
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -294,8 +294,8 @@ PREFIX : <http://example.org/ontology#>
 
 SELECT * WHERE {
   ?competence rdf:type :Competence .
-  # Critères spécifiques à la question sélectionnée
-  # appliqués par le serveur
+  # Criteria for the selected question
+  # applied by the server
 }`;
         }
         
@@ -335,7 +335,7 @@ SELECT * WHERE {
         }
         
         hideSimpleLoading();
-        showError('Erreur de recherche compétence', error.message, data);
+        showError('Guided query failed', error.message, data);
         
         console.error(" === FIN GESTION ERREUR ===");
         throw error; // Re-lancer pour debugging
@@ -365,7 +365,7 @@ function showSimpleLoading(message) {
                     animation: spin 1s ease-in-out infinite; 
                     margin: 0 auto 20px auto;
                 "></div>
-                <h3>🔍 Recherche en cours...</h3>
+                <h3>🔍 Running search…</h3>
                 <p>${message}</p>
             </div>
             <style>
@@ -391,12 +391,12 @@ function showError(title, message, data) {
             <div style="color: red; padding: 20px; background: #fff3f3; border: 1px solid #ffcdd2; border-radius: 5px; margin: 20px 0;">
                 <h4> ${title}</h4>
                 <p><strong>Question:</strong> ${data.questionText}</p>
-                <p><strong>Erreur:</strong> ${message}</p>
+                <p><strong>Error:</strong> ${message}</p>
                 <p><strong>Suggestions:</strong></p>
                 <ul>
-                    <li>Vérifiez que le serveur SPARQL Generator fonctionne (port 8003)</li>
-                    <li>Vérifiez que les requêtes de compétence sont bien configurées</li>
-                    <li>Consultez la console pour plus de détails</li>
+                    <li>Check that the SPARQL Generator server is running on port 8003.</li>
+                    <li>Check the guided query configuration.</li>
+                    <li>Check the browser console for details.</li>
                 </ul>
                 <button onclick="location.reload()" style="
                     background: #dc3545; 
@@ -424,7 +424,7 @@ function displayCompetenceResults(data, sparqlQuery) {
     setupCategoryFilter();
 
     // Afficher en mode tableau par défaut
-    displayTableView();
+    switchView('table');
 }
 
 function setupCategoryFilter() {
@@ -441,7 +441,7 @@ function setupCategoryFilter() {
     if (values.size === 0) { container.style.display = 'none'; return; }
 
     const sorted = [...values].sort();
-    select.innerHTML = '<option value="">Toutes les catégories</option>';
+    select.innerHTML = '<option value="">All categories</option>';
     sorted.forEach(v => { const opt = document.createElement('option'); opt.value = v; opt.textContent = v.replace(/_/g, ' '); select.appendChild(opt); });
     select.dataset.col = catCol;
     container.style.display = 'flex';
@@ -460,7 +460,7 @@ function applyCategoryFilter() {
 
 function updateFilterCount(shown, total) {
     const span = document.getElementById('filterCount');
-    if (span) span.textContent = shown === total ? `${total} résultat(s)` : `${shown} / ${total}`;
+    if (span) span.textContent = shown === total ? `${total} results` : `${shown} / ${total}`;
 }
 
 function enableResultControls() {
@@ -542,6 +542,10 @@ function switchView(mode) {
 }
 
 function displayStatsView() {
+    if (!currentData?.results?.bindings?.length) {
+        displayTableView();
+        return;
+    }
     displayQueryStatsInContainer(currentData, 'result-display');
 }
 function displayTableView() {
@@ -555,13 +559,31 @@ function displayTableView() {
 }
 
 function displayTableViewFiltered(bindings) {
+    const controls = document.getElementById('result-controls');
+    if (controls) {
+        let summary = document.getElementById('guidedResultCount');
+        if (!summary) {
+            summary = document.createElement('p');
+            summary.id = 'guidedResultCount';
+            summary.className = 'guided-result-count';
+            summary.setAttribute('role', 'status');
+            controls.prepend(summary);
+        }
+        const total = allBindings?.length ?? bindings?.length ?? 0;
+        const shown = bindings?.length ?? 0;
+        summary.textContent = shown === total
+            ? `${total.toLocaleString('en-US')} ${total === 1 ? 'result' : 'results'}`
+            : `${shown.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} results`;
+    }
     const displayDiv = document.getElementById('result-display');
 
-    if (!currentData || !currentData.results || !bindings) {
-        const template = document.getElementById('no-results-template');
-        const clone = template.content.cloneNode(true);
-        displayDiv.innerHTML = '';
-        displayDiv.appendChild(clone);
+    if (!bindings?.length) {
+        displayDiv.innerHTML = `
+            <div class="no-results" role="status" style="padding: 20px; text-align: center;">
+                <p><strong>No results found.</strong></p>
+                <p>Try selecting a different question or changing the filters.</p>
+            </div>
+        `;
         return;
     }
 
@@ -599,7 +621,7 @@ function displayTableViewFiltered(bindings) {
             const displayValue = value ? (value.value || value) : '';
             
             // Détecter si c'est un ID d'analyse et le rendre cliquable
-            let cellContent = displayValue;
+            let cellContent = String(displayValue).replace(/%20/g, ' ').replace(/%2F/gi, '/');
             if (isAnalysisId(variable, displayValue)) {
                 cellContent = `<a href="#" onclick="openAnalysisPanelFromTable('${displayValue}', event)" 
                     style="color: #2980b9; text-decoration: underline; cursor: pointer;">
@@ -623,9 +645,6 @@ function displayTableViewFiltered(bindings) {
                 </tbody>
             </table>
         </div>
-        <p style="margin: 5px 0; color: #666; font-size: 12px;">
-            ${bindings.length} résultat(s) trouvé(s)
-        </p>
     `;
 
     displayDiv.innerHTML = tableHTML;
@@ -700,14 +719,42 @@ async function openAnalysisPanelFromTable(analysisId, event) {
     }
 }
 
-function displayGraphView() {
-    const displayDiv = document.getElementById('result-display');
+function getGuidedGraphData(data) {
+    const bindings = data.results.bindings.flatMap(binding => {
+        const vi = binding.vi ?? binding.FactorName;
+        const vd = binding.vd ?? binding.UEAB;
+        if (!vi?.value || !vd?.value) return [];
 
-    if (!currentData || !currentData.results || !currentData.results.bindings) {
+        const analysisId = binding.AnalysisID?.value;
+        const analysis = binding.analysis ?? (analysisId
+            ? { ...binding.AnalysisID, value: analysisId.startsWith('Analysis_')
+                ? analysisId : `Analysis_${analysisId}` }
+            : undefined);
+        return [{
+            ...binding,
+            vi,
+            vd,
+            analysis,
+            resultatRelation: binding.resultatRelation ?? binding.relationDirection
+        }];
+    });
+
+    return { ...data, results: { ...data.results, bindings } };
+}
+
+function displayGraphView() {
+    if (!currentData?.results?.bindings?.length) {
+        displayTableView();
+        return;
+    }
+    const displayDiv = document.getElementById('result-display');
+    const graphData = getGuidedGraphData(currentData);
+
+    if (graphData.results.bindings.length === 0) {
         displayDiv.innerHTML = `
-            <div style="padding: 20px; text-align: center; background: #f8f9fa; border-radius: 5px;">
-                <p>Aucune donnée à visualiser</p>
-                <p style="color: #666;">Sélectionnez une question et lancez une recherche d'abord</p>
+            <div class="no-results" role="status" style="padding:20px; text-align:center;">
+                <p><strong>No relationship graph is available for this question.</strong></p>
+                <p>The graph needs results that pair a factor with a UEAB. Open Table to view this question's results.</p>
             </div>
         `;
         return;
@@ -716,7 +763,7 @@ function displayGraphView() {
     // Info sur les données seulement
     const dataInfo = `
         <div style="margin-bottom: 15px; color: #666;">
-            ${currentData.results.bindings.length} relations • 
+            ${graphData.results.bindings.length} relationships
             ${currentQuery?.questionText?.substring(0, 50)}...
         </div>
     `;
@@ -734,7 +781,7 @@ function displayGraphView() {
                         animation: spin 1s linear infinite; 
                         margin: 0 auto 20px;
                     "></div>
-                    <p>🎨 Génération du graphique...</p>
+                    <p>🎨 Generating the graph…</p>
                 </div>
             </div>
             <style>
@@ -751,7 +798,7 @@ function displayGraphView() {
             console.log(" SPARQLDataParser disponible, parsing...");
             const parseStartTime = Date.now();
 
-            parsedData = SPARQLDataParser.parse(currentData);
+            parsedData = SPARQLDataParser.parse(graphData);
 
             const parseTime = Date.now() - parseStartTime;
             console.log(` Temps de parsing: ${parseTime}ms`);
@@ -805,15 +852,15 @@ function displayGraphView() {
         console.error(' Erreur graphique:', error);
         displayDiv.innerHTML = `
             <div style="padding: 20px; background: #ffebee; border: 1px solid #ffcdd2; border-radius: 5px;">
-                <h4> Erreur lors de l'affichage du graphique</h4>
-                <p><strong>Détails:</strong> ${error.message}</p>
-                <p><strong>Données disponibles:</strong> ${currentData.results?.bindings?.length || 0} résultats</p>
+                <h4> Could not display the graph</h4>
+                <p><strong>Details:</strong> ${error.message}</p>
+                <p><strong>Available data:</strong> ${currentData.results?.bindings?.length || 0} résultats</p>
                 <details style="margin-top: 10px;">
-                    <summary style="cursor: pointer; color: #666;">🔍 Détails techniques</summary>
+                    <summary style="cursor: pointer; color: #666;">🔍 Technical details</summary>
                     <pre style="background: #f5f5f5; padding: 10px; margin-top: 10px; font-size: 12px; overflow-x: auto;">
-Structure attendue: { networkData: { nodes: [...], links: [...] } }
-Structure reçue: ${JSON.stringify(Object.keys(currentData), null, 2)}
-Variables SPARQL: ${JSON.stringify(currentData.head?.vars, null, 2)}
+Expected structure: { networkData: { nodes: [...], links: [...] } }
+Received structure: ${JSON.stringify(Object.keys(currentData), null, 2)}
+SPARQL variables: ${JSON.stringify(currentData.head?.vars, null, 2)}
                     </pre>
                 </details>
                 <div style="margin-top: 15px;">
@@ -909,7 +956,7 @@ function createSimpleD3Graph(container, data) {
         .attr('text-anchor', 'middle')
         .style('font-size', '18px')
         .style('fill', '#666')
-        .text('🎨 Graphique simple en développement...');
+        .text('🎨 Basic graph preview…');
 
     // Statistiques des données
     const resultCount = data.results?.bindings?.length || 0;
@@ -919,7 +966,7 @@ function createSimpleD3Graph(container, data) {
         .attr('text-anchor', 'middle')
         .style('font-size', '14px')
         .style('fill', '#999')
-        .text(` ${resultCount} relations trouvées`);
+        .text(` ${resultCount} relationships found`);
 
 }
 
@@ -1079,7 +1126,7 @@ function generateExportTitle(searchFilters) {
         // Pour les questions de compétence
         if (data.questionType) {
             return {
-                main: "IA-CAD - Analyse de Compétences",
+                main: "IA-CAD - Guided Query",
                 filters: getCompetenceQuestionTitle(data.questionType)
             };
         }
@@ -1093,7 +1140,7 @@ function generateExportTitle(searchFilters) {
             if (data.filters.selectedVD) filters.push(`VD: ${data.filters.selectedVD}`);
             
             return {
-                main: "IA-CAD - Recherche Personnalisée",
+                main: "IA-CAD - Custom Query",
                 filters: filters.join(' • ')
             };
         }
@@ -1131,7 +1178,7 @@ function getCompetenceQuestionTitle(questionType) {
         'q12-effectsize-by-sport': 'Comparaison croisée — EffectSize par type de sport'
     };
 
-    return titles[questionType] || 'Question de compétence';
+    return titles[questionType] || 'Guided question';
 }
 
 function downloadCanvas(canvas, filename) {
@@ -1149,7 +1196,7 @@ async function exportGraphToPNG() {
     try {
         const graphContainer = document.getElementById('graph-container');
         if (!graphContainer) {
-            alert('Aucun graphique à exporter');
+            alert('No graph to export');
             return;
         }
 
@@ -1190,10 +1237,10 @@ function displaySparqlView() {
 
     const sparqlHTML = `
         <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 10px;">
-            <h4>Requête SPARQL générée :</h4>
-            <pre style="background: #2d3748; color: #e2e8f0; padding: 15px; border-radius: 5px; overflow-x: auto; white-space: pre-wrap;">${currentQuery || 'Requête non disponible'}</pre>
+            <h4>Generated SPARQL query</h4>
+            <pre style="background: #2d3748; color: #e2e8f0; padding: 15px; border-radius: 5px; overflow-x: auto; white-space: pre-wrap;">${currentQuery || 'Query unavailable'}</pre>
             
-            <h4 style="margin-top: 20px;">Résultats JSON :</h4>
+            <h4 style="margin-top: 20px;">JSON results</h4>
             <pre style="background: #2d3748; color: #e2e8f0; padding: 15px; border-radius: 5px; overflow-x: auto; max-height: 400px; white-space: pre-wrap;">${JSON.stringify(currentData, null, 2)}</pre>
         </div>
     `;
@@ -1234,7 +1281,7 @@ function exportCompetenceAnalysis(data, questionContext) {
 // Fonctions d'export simplifiées
 async function exportToExcel() {
     if (!currentData || !currentData.results || !currentData.results.bindings) {
-        alert('Aucune donnée à exporter');
+        alert('No data to export');
         return;
     }
     
@@ -1245,7 +1292,7 @@ async function exportToExcel() {
         const originalText = 'Export Excel';
         const exportBtn = document.getElementById('exportExcel');
         if (exportBtn) {
-            exportBtn.textContent = 'Export en cours...';
+            exportBtn.textContent = 'Exporting…';
             exportBtn.disabled = true;
         }
         
@@ -1281,7 +1328,7 @@ async function exportToExcel() {
 
 function exportToTurtle() {
     if (!currentData || !currentData.results || !currentData.results.bindings) {
-        alert('Aucune donnée à exporter');
+        alert('No data to export');
         return;
     }
     

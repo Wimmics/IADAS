@@ -1,63 +1,66 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Mise à jour de l'ontologie - IA-CAD</title>
+    <title>Update the Ontology — IA-CAD</title>
     <link rel="stylesheet" href="./update-page/update-page.css">
 </head>
 
 <body>
     <header>
-        <h1>Mise à jour de l'ontologie IA-CAD</h1>
+        <h1>Update the IA-CAD Ontology</h1>
         <div class="logo-container">
-            <img src="./assets/logo_IA-CAD-No-Background.png" alt="Logo IA-CAD" class="logo">
-            <span class="logo-subtitle">IA-CAD : Utilisation de l'Intelligence Artificielle pour mieux Détecter et prévenir les attitudes et comportements alimentaires défavorables à la santé en Sport</span>
+            <img src="./assets/logo_IA-CAD-No-Background.png" alt="IA-CAD logo" class="logo">
+            <span class="logo-subtitle">IA-CAD: Using artificial intelligence to better detect and prevent unhealthy eating attitudes and behaviors in sport</span>
         </div>
-        <button id="backToHome" onclick="window.location.href = './index.html'">Retour à l'accueil</button>
+        <button id="backToHome" onclick="window.location.href = './index.html'">Back to home</button>
     </header>
 
     <div class="update-layout">
         <section class="presentation">
-            <h2>Gestion des données de l'ontologie</h2>
+            <h2>Manage ontology data</h2>
             <p>
-                Cette section vous permet de gérer les analyses empiriques stockées dans l'ontologie IA-CAD.
-                Vous pouvez ajouter de nouvelles analyses ou modifier celles existantes.
+                Use this section to manage the empirical analyses stored in the IA-CAD ontology.
+                You can add new analyses or edit existing ones.
             </p>
             <p>
-                <strong>Ajouter une analyse :</strong> Créez une nouvelle entrée avec toutes les informations requises
-                (article, population, variables, relations statistiques, etc.).
+                <strong>Add an analysis</strong> — Create a new entry with the required details,
+                including the article, study population, variables, and statistical relationships.
             </p>
             <p>
-                <strong>Modifier une analyse :</strong> Sélectionnez une analyse existante par son ID pour 
-                la consulter et la modifier.
+                <strong>Edit an analysis</strong> — Select an existing analysis by its ID to view
+                and edit its details.
             </p>
             <div class="warning-box">
                 <h3>⚠️ Important</h3>
-                <p>Les modifications apportées seront directement sauvegardées dans la base de données Fuseki. 
-                Assurez-vous de la validité des informations avant de confirmer.</p>
+                <p>
+                    Changes are saved directly to the Fuseki database.
+                    Check that the information is correct before confirming.
+                </p>
             </div>
         </section>
 
         <div class="center-box">
-            <h2>Choisir une action</h2>
+            <h2>Choose an action</h2>
             <button id="addAnalysisBtn" class="action-btn">
-                Ajouter une analyse
+                Add an analysis
             </button>
             <button id="modifyAnalysisBtn" class="action-btn">
-                Modifier une analyse
+                Edit an analysis
             </button>
             <button id="rebuildOntologyBtn" class="action-btn rebuild-btn">
-                Reconstruire ontologie
+                Rebuild the ontology
             </button>
         </div>
     </div>
-<script src="./js/api-config.js"></script>
+
+    <script src="./js/api-config.js"></script>
     <script src="./js/update-auth.js"></script>
     <script src="./update-page/update-page.js"></script>
 
     <footer>
-        <p>&copy; 2025 – IA-CAD. Tous droits réservés.</p>
+        <p>&copy; 2025 – IA-CAD. All rights reserved.</p>
     </footer>
 </body>
 

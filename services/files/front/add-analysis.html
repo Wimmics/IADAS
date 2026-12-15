@@ -1,400 +1,459 @@
-
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Ajouter une analyse - IA-CAD</title>
+    <title>Add an Analysis — IA-CAD</title>
     <link rel="stylesheet" href="./add-analysis/add-analysis.css">
     <link rel="stylesheet" href="./add-analysis/autocomplete-styles.css">
 </head>
 
 <body>
     <header>
-        <h1>Ajouter une nouvelle analyse</h1>
+        <h1>Add a New Analysis</h1>
         <div class="logo-container">
-            <img src="./assets/logo_IA-CAD-No-Background.png" alt="Logo IA-CAD" class="logo">
-            <span class="logo-subtitle">IA-CAD : Utilisation de l'Intelligence Artificielle pour mieux Détecter et prévenir les attitudes et comportements alimentaires défavorables à la santé en Sport</span>
+            <img src="./assets/logo_IA-CAD-No-Background.png" alt="IA-CAD logo" class="logo">
+            <span class="logo-subtitle">IA-CAD: Using artificial intelligence to better detect and prevent unhealthy eating attitudes and behaviors in sport</span>
         </div>
-        <button id="backToUpdate" onclick="window.location.href = './update-page.html'">Retour</button>
+        <button id="backToUpdate" onclick="window.location.href = './update-page.html'">Back</button>
     </header>
 
     <main class="form-container">
         <form id="addAnalysisForm">
-            
+
             <section class="form-section">
-                <h2>Informations sur l'article</h2>
+                <h2>Article information</h2>
+
                 <div class="form-group">
-                    <label for="doi">DOI de l'article *</label>
+                    <label for="doi">Article DOI *</label>
                     <input type="text" id="doi" name="doi" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="title">Titre de l'article *</label>
+                    <label for="title">Article title *</label>
                     <input type="text" id="title" name="title" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="authors">Auteurs *</label>
+                    <label for="authors">Authors *</label>
                     <input type="text" id="authors" name="authors" required>
                 </div>
+
                 <div class="form-group">
                     <label for="journal">Journal *</label>
                     <input type="text" id="journal" name="journal" required>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="year">Année *</label>
+                        <label for="year">Year *</label>
                         <input type="number" id="year" name="year" min="1900" max="2030" required>
                     </div>
                     <div class="form-group">
-                        <label for="country">Pays *</label>
+                        <label for="country">Country *</label>
                         <input type="text" id="country" name="country" required>
                     </div>
                 </div>
+
                 <div class="form-group">
-                    <label for="studyType">Type d'étude *</label>
+                    <label for="studyType">Study type *</label>
                     <input type="text" id="studyType" name="studyType" required>
                 </div>
             </section>
 
             <section class="form-section" data-section="analyse">
-                <h2>Informations sur l'analyse</h2>
+                <h2>Analysis information</h2>
+
                 <div class="form-group">
-                    <label for="analysisId">ID de l'analyse *</label>
+                    <label for="analysisId">Analysis ID *</label>
                     <input type="text" id="analysisId" name="analysisId" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="typeOfAnalysis">Type d'analyse *</label>
+                    <label for="typeOfAnalysis">Analysis type *</label>
                     <input type="text" id="typeOfAnalysis" name="typeOfAnalysis" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="analysisMultiplicity">Multiplicité de l'analyse</label>
+                    <label for="analysisMultiplicity">Analysis multiplicity</label>
                     <input type="text" id="analysisMultiplicity" name="analysisMultiplicity">
                 </div>
+
                 <div class="form-group">
-                    <label for="relationDegree">Degré de relation</label>
+                    <label for="relationDegree">Strength of relationship</label>
                     <input type="text" id="relationDegree" name="relationDegree">
                 </div>
+
                 <div class="form-group">
-                    <label for="sampleSizeMobilized">Taille d'échantillon mobilisée</label>
+                    <label for="sampleSizeMobilized">Sample size included in the analysis</label>
                     <input type="number" id="sampleSizeMobilized" name="sampleSizeMobilized" min="1">
                 </div>
+
                 <div class="form-group">
-                    <label for="authorConclusion">Conclusions des auteurs</label>
+                    <label for="authorConclusion">Authors' conclusions</label>
                     <textarea id="authorConclusion" name="authorConclusion" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label for="limites">Limites</label>
+                    <label for="limites">Limitations</label>
                     <textarea id="limites" name="limites" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label for="perspectives">Perspectives</label>
+                    <label for="perspectives">Future directions</label>
                     <textarea id="perspectives" name="perspectives" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label for="acads">ACADS</label>
+                    <label for="acads">Disordered eating attitudes and behaviors (DEAB)</label>
                     <input type="text" id="acads" name="acads">
                 </div>
             </section>
 
             <section class="form-section" data-section="population">
-                <h2>Population d'étude</h2>
+                <h2>Study population</h2>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="sampleSize">Taille d'échantillon total *</label>
+                        <label for="sampleSize">Total sample size *</label>
                         <input type="number" id="sampleSize" name="sampleSize" min="1" required>
                     </div>
                     <div class="form-group">
-                        <label for="gender">Genre *</label>
+                        <label for="gender">Gender *</label>
                         <input type="text" id="gender" name="gender" required>
                     </div>
                 </div>
+
                 <div class="form-group">
-                    <label for="population">Description de la population</label>
+                    <label for="population">Population description</label>
                     <textarea id="population" name="population" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label for="inclusionCriteria">Critères d'inclusion</label>
+                    <label for="inclusionCriteria">Inclusion criteria</label>
                     <textarea id="inclusionCriteria" name="inclusionCriteria" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label for="hasSubgroup">Sous-groupe</label>
+                    <label for="hasSubgroup">Subgroup</label>
                     <input type="text" id="hasSubgroup" name="hasSubgroup">
                 </div>
+
                 <div class="form-group">
-                    <label for="sportingPopulation">Population sportive</label>
+                    <label for="sportingPopulation">Sporting population</label>
                     <input type="text" id="sportingPopulation" name="sportingPopulation">
                 </div>
-                <!-- <div class="form-row">
+
+                <!--
+                <div class="form-row">
                     <div class="form-group">
-                        <label for="sousGroupeAnalyse1">Sous-groupe d'analyse 1</label>
+                        <label for="sousGroupeAnalyse1">Analysis subgroup 1</label>
                         <input type="text" id="sousGroupeAnalyse1" name="sousGroupeAnalyse1">
                     </div>
                     <div class="form-group">
-                        <label for="sousGroupeAnalyse2">Sous-groupe d'analyse 2</label>
+                        <label for="sousGroupeAnalyse2">Analysis subgroup 2</label>
                         <input type="text" id="sousGroupeAnalyse2" name="sousGroupeAnalyse2">
                     </div>
                 </div>
-                 -->
-                <h3>Statistiques d'âge</h3>
+                -->
+
+                <h3>Age statistics</h3>
+
                 <div class="form-group">
-                    <label for="ageDescription">Description de l'âge</label>
+                    <label for="ageDescription">Age description</label>
                     <input type="text" id="ageDescription" name="ageDescription">
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="meanAge">Âge moyen</label>
+                        <label for="meanAge">Mean age</label>
                         <input type="number" id="meanAge" name="meanAge" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="sdAge">Écart-type âge</label>
+                        <label for="sdAge">Age standard deviation</label>
                         <input type="number" id="sdAge" name="sdAge" step="0.1" min="0">
                     </div>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="minAge">Âge minimum</label>
+                        <label for="minAge">Minimum age</label>
                         <input type="number" id="minAge" name="minAge" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="maxAge">Âge maximum</label>
+                        <label for="maxAge">Maximum age</label>
                         <input type="number" id="maxAge" name="maxAge" step="0.1" min="0">
                     </div>
                 </div>
 
-                <h3>Statistiques d'IMC</h3>
+                <h3>BMI statistics</h3>
+
                 <div class="form-group">
-                    <label for="bmiDescription">Description de l'IMC</label>
+                    <label for="bmiDescription">BMI description</label>
                     <input type="text" id="bmiDescription" name="bmiDescription">
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="meanBMI">IMC moyen</label>
+                        <label for="meanBMI">Mean BMI</label>
                         <input type="number" id="meanBMI" name="meanBMI" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="sdBMI">Écart-type IMC</label>
+                        <label for="sdBMI">BMI standard deviation</label>
                         <input type="number" id="sdBMI" name="sdBMI" step="0.1" min="0">
                     </div>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="minBMI">IMC minimum</label>
+                        <label for="minBMI">Minimum BMI</label>
                         <input type="number" id="minBMI" name="minBMI" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="maxBMI">IMC maximum</label>
+                        <label for="maxBMI">Maximum BMI</label>
                         <input type="number" id="maxBMI" name="maxBMI" step="0.1" min="0">
                     </div>
                 </div>
 
-                <h3>Statistiques de fréquence d'exercice</h3>
+                <h3>Exercise frequency statistics</h3>
+
                 <div class="form-group">
-                    <label for="exerciseFreqDescription">Description de la fréquence d'exercice</label>
+                    <label for="exerciseFreqDescription">Exercise frequency description</label>
                     <input type="text" id="exerciseFreqDescription" name="exerciseFreqDescription">
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="meanExFR">Fréquence moyenne</label>
+                        <label for="meanExFR">Mean frequency</label>
                         <input type="number" id="meanExFR" name="meanExFR" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="sdExFR">Écart-type fréquence</label>
+                        <label for="sdExFR">Frequency standard deviation</label>
                         <input type="number" id="sdExFR" name="sdExFR" step="0.1" min="0">
                     </div>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="minExFR">Fréquence minimum</label>
+                        <label for="minExFR">Minimum frequency</label>
                         <input type="number" id="minExFR" name="minExFR" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="maxExFR">Fréquence maximum</label>
+                        <label for="maxExFR">Maximum frequency</label>
                         <input type="number" id="maxExFR" name="maxExFR" step="0.1" min="0">
                     </div>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="freqUnit">Unité de fréquence</label>
+                        <label for="freqUnit">Frequency unit</label>
                         <input type="text" id="freqUnit" name="freqUnit">
                     </div>
                     <div class="form-group">
-                        <label for="freqBase">Base de fréquence</label>
+                        <label for="freqBase">Frequency time period</label>
                         <input type="text" id="freqBase" name="freqBase">
                     </div>
                 </div>
 
-                <h3>Statistiques d'années d'expérience</h3>
+                <h3>Years of experience statistics</h3>
+
                 <div class="form-group">
-                    <label for="experienceDescription">Description de l'expérience</label>
+                    <label for="experienceDescription">Experience description</label>
                     <input type="text" id="experienceDescription" name="experienceDescription">
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="meanYOE">Années d'expérience moyennes</label>
+                        <label for="meanYOE">Mean years of experience</label>
                         <input type="number" id="meanYOE" name="meanYOE" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="sdYOE">Écart-type expérience</label>
+                        <label for="sdYOE">Experience standard deviation</label>
                         <input type="number" id="sdYOE" name="sdYOE" step="0.1" min="0">
                     </div>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="minYOE">Expérience minimum</label>
+                        <label for="minYOE">Minimum experience</label>
                         <input type="number" id="minYOE" name="minYOE" step="0.1" min="0">
                     </div>
                     <div class="form-group">
-                        <label for="maxYOE">Expérience maximum</label>
+                        <label for="maxYOE">Maximum experience</label>
                         <input type="number" id="maxYOE" name="maxYOE" step="0.1" min="0">
                     </div>
                 </div>
+
                 <div class="form-group">
-                    <label for="expUnit">Unité d'expérience</label>
+                    <label for="expUnit">Experience unit</label>
                     <input type="text" id="expUnit" name="expUnit">
                 </div>
             </section>
 
             <section class="form-section" data-section="sport">
-                <h2>Activité sportive</h2>
+                <h2>Sport participation</h2>
+
                 <div class="form-group">
-                    <label for="sportName">Nom du sport *</label>
+                    <label for="sportName">Sport name *</label>
                     <input type="text" id="sportName" name="sportName" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="sportLevel">Niveau de pratique</label>
+                    <label for="sportLevel">Level of participation</label>
                     <input type="text" id="sportLevel" name="sportLevel">
                 </div>
+
                 <div class="form-group">
-                    <label for="sportPracticeType">Type de pratique</label>
+                    <label for="sportPracticeType">Type of participation</label>
                     <input type="text" id="sportPracticeType" name="sportPracticeType">
                 </div>
+
                 <div class="form-group">
-                    <label for="sportSubcategory">Sous-catégorie de sport</label>
+                    <label for="sportSubcategory">Sport subcategory</label>
                     <input type="text" id="sportSubcategory" name="sportSubcategory">
                 </div>
             </section>
 
             <section class="form-section" data-section="variables">
-                <h2>Variables de l'étude</h2>
-                
-                <h3>Variable Dépendante (VD)</h3>
+                <h2>Study variables</h2>
+
+                <h3>Dependent variable (DV)</h3>
+
                 <div class="form-group">
-                    <label for="vdName">Nom de la VD (sub-class Final VD) *</label>
+                    <label for="vdName">DV name (sub-class Final VD) *</label>
                     <input type="text" id="vdName" name="vdName" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="vdCategory">Catégorie VD (CLASS) *</label>
+                    <label for="vdCategory">DV category (CLASS) *</label>
                     <input type="text" id="vdCategory" name="vdCategory" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="vdMeasure">Mesure de la VD</label>
+                    <label for="vdMeasure">DV measure</label>
                     <input type="text" id="vdMeasure" name="vdMeasure">
                 </div>
+
                 <div class="form-group">
-                    <label for="vdSubClass1">Sous-classe 1 VD</label>
+                    <label for="vdSubClass1">DV subclass 1</label>
                     <input type="text" id="vdSubClass1" name="vdSubClass1">
                 </div>
+
                 <div class="form-group">
-                    <label for="vdSubClass2">Sous-classe 2 VD</label>
+                    <label for="vdSubClass2">DV subclass 2</label>
                     <input type="text" id="vdSubClass2" name="vdSubClass2">
                 </div>
+
                 <div class="form-group">
-                    <label for="vdSubClass3">Sous-classe 3 VD</label>
+                    <label for="vdSubClass3">DV subclass 3</label>
                     <input type="text" id="vdSubClass3" name="vdSubClass3">
                 </div>
+
                 <div class="form-group">
-                    <label for="vdSubClass4">Sous-classe 4 VD</label>
+                    <label for="vdSubClass4">DV subclass 4</label>
                     <input type="text" id="vdSubClass4" name="vdSubClass4">
                 </div>
 
-                <h3>Variable Indépendante (VI)</h3>
+                <h3>Independent variable (IV)</h3>
+
                 <div class="form-group">
-                    <label for="viName">Nom de la VI (sub-class Final VI) *</label>
+                    <label for="viName">IV name (sub-class Final VI) *</label>
                     <input type="text" id="viName" name="viName" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="viCategory">Catégorie VI (CLASS.1) *</label>
+                    <label for="viCategory">IV category (CLASS.1) *</label>
                     <input type="text" id="viCategory" name="viCategory" required>
                 </div>
+
                 <div class="form-group">
-                    <label for="viMeasure">Mesure de la VI</label>
+                    <label for="viMeasure">IV measure</label>
                     <input type="text" id="viMeasure" name="viMeasure">
                 </div>
+
                 <div class="form-group">
-                    <label for="viSubClass1">Sous-classe 1 VI</label>
+                    <label for="viSubClass1">IV subclass 1</label>
                     <input type="text" id="viSubClass1" name="viSubClass1">
                 </div>
+
                 <div class="form-group">
-                    <label for="viSubClass2">Sous-classe 2 VI</label>
+                    <label for="viSubClass2">IV subclass 2</label>
                     <input type="text" id="viSubClass2" name="viSubClass2">
                 </div>
+
                 <div class="form-group">
-                    <label for="viSubClass3">Sous-classe 3 VI</label>
+                    <label for="viSubClass3">IV subclass 3</label>
                     <input type="text" id="viSubClass3" name="viSubClass3">
                 </div>
+
                 <div class="form-group">
-                    <label for="viSubClass4">Sous-classe 4 VI</label>
+                    <label for="viSubClass4">IV subclass 4</label>
                     <input type="text" id="viSubClass4" name="viSubClass4">
                 </div>
             </section>
 
             <section class="form-section" data-section="relations">
-                <h2>Relations statistiques</h2>
+                <h2>Statistical relationships</h2>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="degreR">Coefficient r</label>
+                        <label for="degreR">Correlation coefficient (r)</label>
                         <input type="number" id="degreR" name="degreR" step="0.001" min="-1" max="1">
                     </div>
                     <div class="form-group">
-                        <label for="degreP">Valeur p</label>
+                        <label for="degreP">p-value</label>
                         <input type="number" id="degreP" name="degreP" step="0.001" min="0" max="1">
                     </div>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
                         <label for="degreR2">R² (Degre_RS)</label>
                         <input type="number" id="degreR2" name="degreR2" step="0.001" min="0" max="1">
                     </div>
                     <div class="form-group">
-                        <label for="resultatRelation">Résultat de la relation *</label>
+                        <label for="resultatRelation">Relationship outcome *</label>
                         <input type="text" id="resultatRelation" name="resultatRelation" required>
                     </div>
                 </div>
-                <!-- <div class="form-group">
-                    <label for="sousGroupeAnalyse">Sous-groupe d'analyse</label>
-                    <input type="text" id="sousGroupeAnalyse" name="sousGroupeAnalyse">
-                </div> -->
 
-                
+                <!--
+                <div class="form-group">
+                    <label for="sousGroupeAnalyse">Analysis subgroup</label>
+                    <input type="text" id="sousGroupeAnalyse" name="sousGroupeAnalyse">
+                </div>
+                -->
             </section>
 
             <section class="form-section" data-section="mediateurs">
-                <h2>Médiateurs et Modérateurs (optionnel)</h2>
+                <h2>Mediators and moderators (optional)</h2>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="mediator">Médiateur</label>
+                        <label for="mediator">Mediator</label>
                         <input type="text" id="mediator" name="mediator">
                     </div>
                     <div class="form-group">
-                        <label for="mediatorMeasure">Mesure du médiateur</label>
+                        <label for="mediatorMeasure">Mediator measure</label>
                         <input type="text" id="mediatorMeasure" name="mediatorMeasure">
                     </div>
                 </div>
+
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="moderator">Modérateur</label>
+                        <label for="moderator">Moderator</label>
                         <input type="text" id="moderator" name="moderator">
                     </div>
                     <div class="form-group">
-                        <label for="moderatorMeasure">Mesure du modérateur</label>
+                        <label for="moderatorMeasure">Moderator measure</label>
                         <input type="text" id="moderatorMeasure" name="moderatorMeasure">
                     </div>
                 </div>
             </section>
 
             <div class="form-actions">
-                <button type="button" id="previewBtn" class="btn-secondary">Prévisualiser</button>
-                <button type="submit" id="submitBtn" class="btn-primary">Ajouter l'analyse</button>
+                <button type="button" id="previewBtn" class="btn-secondary">Preview</button>
+                <button type="submit" id="submitBtn" class="btn-primary">Add analysis</button>
             </div>
         </form>
     </main>
@@ -404,10 +463,9 @@
     <script src="./add-analysis/add-analysis.js"></script>
     <script src="./add-analysis/sparql-generator.js"></script>
     <script src="./js/api-config.js"></script>
-    
 
     <footer>
-        <p>&copy; 2025 – IA-CAD. Tous droits réservés.</p>
+        <p>&copy; 2025 – IA-CAD. All rights reserved.</p>
     </footer>
 </body>
 

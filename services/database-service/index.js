@@ -260,8 +260,7 @@ try {
 
     const py = spawn('python3', [statsScript], {
       cwd: pipelineDir,
-      env: { ...process.env, FUSEKI_URL: 'http://fuseki:3030/ds/sparql' }
-    });
+      env: { ...process.env, FUSEKI_URL: 'http://host.docker.internal:3030/ds_up/sparql' }    });
     let output = '';
     let errorOut = '';
 

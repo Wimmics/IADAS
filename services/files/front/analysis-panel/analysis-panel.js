@@ -76,7 +76,7 @@ class AnalysisPanel {
     this.templateCache.set('main', `
       <div class="analysis-panel-content">
         <div class="analysis-panel-header">
-          <h2 class="analysis-panel-title"> Détails de l'Analyse</h2>
+          <h2 class="analysis-panel-title"> Analysis details</h2>
           <button id="close-analysis-panel" class="analysis-panel-close">×</button>
         </div>
         <div id="analysis-content">
@@ -161,7 +161,7 @@ class AnalysisPanel {
     } else {
       contentDiv.innerHTML = `
         <div class="analysis-loading">
-          <p>Chargement de l'analyse ${analysisId}...</p>
+          <p>Loading analysis ${analysisId}...</p>
         </div>
       `;
     }
@@ -175,7 +175,7 @@ class AnalysisPanel {
     <div style="padding: 10px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
         <h3 style="color: #2980b9; margin: 0;">
-           Analyses liées à "${nodeName}" (${analysesData.length})
+           Analyses related to "${nodeName}" (${analysesData.length})
         </h3>
         <button onclick="window.analysisPanel.exportAnalysesToPDF()" 
                 style="
@@ -190,8 +190,8 @@ class AnalysisPanel {
                   align-items: center;
                   gap: 5px;
                 "
-                ${!this.pdfExportEnabled ? 'disabled title="jsPDF en cours de chargement..."' : ''}>
-           Exporter PDF
+                ${!this.pdfExportEnabled ? 'disabled title="Loading jsPDF…"' : ''}>
+           Export PDF
         </button>
       </div>
       
@@ -228,9 +228,9 @@ class AnalysisPanel {
         </div>
         
         <div style="font-size: 11px; color: #888;">
-          VI: ${analysis.vi} → VD: ${analysis.vd}
-          ${analysis.moderator !== 'N/A' ? ` • Modérateur: ${analysis.moderator}` : ''}
-          ${analysis.mediator !== 'N/A' ? ` • Médiateur: ${analysis.mediator}` : ''}
+          IV: ${analysis.vi} → DV: ${analysis.vd}
+          ${analysis.moderator !== 'N/A' ? ` • Moderator: ${analysis.moderator}` : ''}
+          ${analysis.mediator !== 'N/A' ? ` • Mediator: ${analysis.mediator}` : ''}
         </div>
       </div>
     `;
@@ -249,7 +249,7 @@ class AnalysisPanel {
           cursor: pointer;
           font-size: 14px;
         ">
-          Fermer
+          Close
         </button>
       </div>
     </div>
@@ -265,7 +265,7 @@ exportAnalysesToPDF(queryInfo = null) {
   
   if (!window.jspdf) {
     console.error('❌ jsPDF non disponible');
-    alert("PDF non disponible. Rechargez la page.");
+    alert("PDF export is unavailable. Reload the page.");
     return;
   }
 
@@ -306,7 +306,7 @@ exportAnalysesToPDF(queryInfo = null) {
     const uniqueArticles = [...new Set(this.currentAnalysesData.map(a => a.rawData?.DOI || a.rawData?.Title || a.id))];
     const exportDate = new Date().toLocaleDateString('fr-FR');
     const lastUpdateDate = new Date().toLocaleDateString('fr-FR'); // TODO: récupérer la vraie date de mise à jour
-    const queryText = queryInfo?.query || `Analyses liées à "${this.currentNodeName}"`;
+    const queryText = queryInfo?.query || `Analyses related to "${this.currentNodeName}"`;
     
     // Calculer la hauteur nécessaire pour l'encadré
     const encadreHeight = queryInfo ? lineHeight * 6 : lineHeight * 5;
@@ -372,7 +372,7 @@ exportAnalysesToPDF(queryInfo = null) {
       doc.text("Variables et relation:", margin, y);
       y += lineHeight * 1.2;
       
-      // Format compact sur une ligne: VI: XXX → + Facteur de risque → VD: YYY
+      // Format compact sur une ligne: VI: XXX → + Risk factor → VD: YYY
       doc.setFontSize(9);
       doc.setFont(undefined, 'normal');
       
@@ -433,11 +433,11 @@ exportAnalysesToPDF(queryInfo = null) {
         
         let modMedLine = '';
         if (analysis.moderator && analysis.moderator !== 'N/A') {
-          modMedLine += `Modérateur: ${analysis.moderator}`;
+          modMedLine += `Moderator: ${analysis.moderator}`;
         }
         if (analysis.mediator && analysis.mediator !== 'N/A') {
           if (modMedLine) modMedLine += ' | ';
-          modMedLine += `Médiateur: ${analysis.mediator}`;
+          modMedLine += `Mediator: ${analysis.mediator}`;
         }
         
         doc.text(modMedLine, margin + 8, y);
@@ -525,7 +525,7 @@ exportAnalysesToPDF(queryInfo = null) {
     console.error("❌ Stack trace:", error.stack);
     console.error("❌ Message:", error.message);
     console.error("❌ Type:", error.name);
-    alert("Erreur lors de la génération du PDF. Consultez la console pour plus de détails.");
+    alert("Could not generate the PDF. Check the browser console for details.");
   }
 }
 
@@ -560,8 +560,8 @@ showExportSuccess(fileName) {
     max-width: 300px;
   `;
   notification.innerHTML = `
-    <div style="font-weight: bold; margin-bottom: 5px;"> Export réussi!</div>
-    <div style="font-size: 12px;">Fichier: ${fileName}</div>
+    <div style="font-weight: bold; margin-bottom: 5px;"> Export complete!</div>
+    <div style="font-size: 12px;">File: ${fileName}</div>
   `;
   
   document.body.appendChild(notification);
@@ -694,13 +694,13 @@ showAnalysisLoadingState(analysisId) {
         "></div>
       </div>
       <h3 style="color: #2980b9; margin-bottom: 10px;">
-         Chargement détaillé de l'analyse ${analysisId}
+         Loading details for analysis ${analysisId}
       </h3>
       <p style="color: #666; margin-bottom: 5px;">
-        Récupération des données depuis Fuseki...
+        Retrieving data from Fuseki…
       </p>
       <p style="font-size: 12px; color: #999;">
-        ⚡ Données toujours à jour depuis l'ontologie
+        ⚡ Data retrieved from the ontology
       </p>
     </div>
     
@@ -727,21 +727,21 @@ showAnalysisError(analysisId, errorMessage) {
         margin-bottom: 15px;
       ">
         <h3 style="color: #d32f2f; margin: 0 0 10px 0;">
-           Erreur de chargement
+           Loading error
         </h3>
         <p style="margin: 0 0 10px 0;">
-          <strong>Analyse:</strong> ${analysisId}
+          <strong>Analysis:</strong> ${analysisId}
         </p>
         <p style="margin: 0 0 15px 0; color: #666;">
-          <strong>Erreur:</strong> ${errorMessage}
+          <strong>Error:</strong> ${errorMessage}
         </p>
         
         <div style="font-size: 14px; color: #888;">
           <p><strong>Suggestions:</strong></p>
           <ul style="margin: 10px 0; padding-left: 20px;">
-            <li>Vérifiez que le serveur SPARQL fonctionne (port 8003)</li>
-            <li>L'analyse existe peut-être dans le CSV mais pas dans Fuseki</li>
-            <li>Consultez la console pour plus de détails</li>
+            <li>Check that the SPARQL server is running on port 8003.</li>
+            <li>Check whether this analysis is available in Fuseki.</li>
+            <li>Check the browser console for details.</li>
           </ul>
         </div>
       </div>
@@ -757,7 +757,7 @@ showAnalysisError(analysisId, errorMessage) {
                   cursor: pointer; 
                   margin-right: 10px;
                 ">
-          ← Retour à la liste
+          ← Back to list
         </button>
         <button onclick="window.analysisPanel.close()" 
                 style="
@@ -768,7 +768,7 @@ showAnalysisError(analysisId, errorMessage) {
                   border-radius: 5px; 
                   cursor: pointer;
                 ">
-          Fermer
+          Close
         </button>
       </div>
     </div>
@@ -785,11 +785,11 @@ showAnalysisError(analysisId, errorMessage) {
       <div style="padding: 15px;">
         <div style="border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-bottom: 20px;">
           <h2 style="color: #2980b9; margin: 0; font-size: 18px;">
-             ${analysis.id} - Analyse Détaillée
+             ${analysis.id} - Analysis details
           </h2>
           <button onclick="window.analysisPanel.renderAnalysesList('${this.currentNodeName}', window.analysisPanel.currentAnalysesData)" 
                   style="float: right; background: #95a5a6; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; margin-top: -25px;">
-            ← Retour à la liste
+            ← Back to list
           </button>
         </div>
 
@@ -800,75 +800,75 @@ showAnalysisError(analysisId, errorMessage) {
       ['DOI', data.DOI],
       ['Code', data.Code],
       ['Analysis ID', data.Analysis_ID],
-      ['Titre', data.Title],
-      ['Auteurs', data.Authors],
-      ['Année', data['Year ']],
+      ['Title', data.Title],
+      ['Authors', data.Authors],
+      ['Year', data['Year ']],
       ['Journal', data.Journal],
-      ['Pays', data.Country]
+      ['Country', data.Country]
     ]);
 
-    detailHTML += this.createDetailSection(" Méthodologie", [
-      ['Type d\'étude', data['Types of study']],
-      ['N (échantillon)', data.N],
+    detailHTML += this.createDetailSection(" Methodology", [
+      ['Study type', data['Types of study']],
+      ['Sample size (N)', data.N],
       ['Population', data.Population],
-      ['Sexe', data.Sexe],
-      ['Sous-groupe population', data['Population subgroup']],
-      ['Critères inclusion', data['Inclusion criteria']],
-      ['Type d\'analyse', data.Type_of_analysis],
-      ['N mobilisé analyses', data['N_mobilise_dans_les analyse']]
+      ['Sex', data.Sexe],
+      ['Population subgroup', data['Population subgroup']],
+      ['Inclusion criteria', data['Inclusion criteria']],
+      ['Analysis type', data.Type_of_analysis],
+      ['N included in the analysis', data['N_mobilise_dans_les analyse']]
     ]);
 
-    detailHTML += this.createDetailSection(" Caractéristiques Population", [
-      ['Âge', data.Age],
-      ['Âge moyen analyse', data.AgeForAnalysis_Mean],
-      ['SD âge', data.SDAnalysis],
-      ['Âge min', data.MinAge],
-      ['Âge max', data.MaxAge],
-      ['IMC', data.BMI],
-      ['IMC moyen', data.BMI_Mean],
-      ['SD IMC', data.BMI_SD]
+    detailHTML += this.createDetailSection(" Population characteristics", [
+      ['Age', data.Age],
+      ['Mean age in the analysis', data.AgeForAnalysis_Mean],
+      ['Age SD', data.SDAnalysis],
+      ['Minimum age', data.MinAge],
+      ['Maximum age', data.MaxAge],
+      ['BMI', data.BMI],
+      ['Mean BMI', data.BMI_Mean],
+      ['BMI SD', data.BMI_SD]
     ]);
 
-    detailHTML += this.createDetailSection(" Pratique Sportive", [
-      ['Type pratique sport', data['Type_of _sport_practice']],
-      ['Sous-catégorie sport', data.Subcategory_of_sport],
-      ['Nom du sport', data.Sport_name],
-      ['Niveau sportif', data.Sport_level],
-      ['Population sportive', data.Sporting_population],
-      ['Fréquence exercice', data.Exercise_frequency],
-      ['Fréquence moyenne', data.Freq_Mean],
-      ['Années d\'expérience', data.Years_of_experience],
-      ['Expérience moyenne', data.Exp_Mean]
+    detailHTML += this.createDetailSection(" Sport participation", [
+      ['Type of sport practice', data['Type_of _sport_practice']],
+      ['Sport subcategory', data.Subcategory_of_sport],
+      ['Sport name', data.Sport_name],
+      ['Sport level', data.Sport_level],
+      ['Sporting population', data.Sporting_population],
+      ['Exercise frequency', data.Exercise_frequency],
+      ['Mean exercise frequency', data.Freq_Mean],
+      ['Years of experience', data.Years_of_experience],
+      ['Mean years of experience', data.Exp_Mean]
     ]);
 
-    detailHTML += this.createDetailSection(" Variables et Relations", [
-      ['ACADS (VD)', data.ACADS],
-      ['VD', data.VD],
-      ['Mesure VD', data.Measure_VD],
-      ['VI', data.VI],
-      ['Mesure VI', data.Measure_VI],
-      ['Médiateur', data.Mediator],
-      ['Mesure Médiateur', data.Measure_Mediator],
-      ['Modérateur', data.Moderator],
-      ['Mesure Modérateur', data.Measure_Moderator]
+    detailHTML += this.createDetailSection(" Variables and relationships", [
+      ['DEAB (DV)', data.ACADS],
+      ['Dependent variable', data.VD],
+      ['Dependent variable measure', data.Measure_VD],
+      ['Independent variable', data.VI],
+      ['Independent variable measure', data.Measure_VI],
+      ['Mediator', data.Mediator],
+      ['Mediator measure', data.Measure_Mediator],
+      ['Moderator', data.Moderator],
+      ['Moderator measure', data.Measure_Moderator]
     ]);
 
-    detailHTML += this.createDetailSection(" Résultats Statistiques", [
-      ['Degré relation', data.Degre_de_relation],
-      ['Résultat relation', data.Resultat_de_relation],
-      ['Degré r', data.Degre_r],
-      ['Signe p', data.Signe_p],
-      ['Degré p', data['Degre_p ']],
-      ['Degré beta', data.Degre_beta],
-      ['Degré RS', data.Degre_RS],
+    detailHTML += this.createDetailSection(" Statistical results", [
+      ['Strength of relationship', data.Degre_de_relation],
+      ['Relationship outcome', data.Resultat_de_relation],
+      ['r value', data.Degre_r],
+      ['p sign', data.Signe_p],
+      ['p value', data['Degre_p ']],
+      ['Beta value', data.Degre_beta],
+      ['RS value', data.Degre_RS],
       ['Index', data.Index],
-      ['Multiplicité analyse', data.Multiplicity_analyse]
+      ['Analysis multiplicity', data.Multiplicity_analyse]
     ]);
 
-    detailHTML += this.createDetailSection(" Conclusions et Limites", [
-      ['Conclusions auteurs', data.Authors_conclusions],
-      ['Limites', data.Limites],
-      ['Perspectives', data.Perspectives],
+    detailHTML += this.createDetailSection(" Conclusions and limitations", [
+      ['Author conclusions', data.Authors_conclusions],
+      ['Limitations', data.Limites],
+      ['Future directions', data.Perspectives],
       ['Notes', data['Notes on jn']]
     ]);
 
@@ -878,11 +878,11 @@ showAnalysisError(analysisId, errorMessage) {
         <div style="text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd;">
           <button onclick="window.analysisPanel.renderAnalysesList('${this.currentNodeName}', window.analysisPanel.currentAnalysesData)" 
                   style="background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
-            ← Retour à la liste
+            ← Back to list
           </button>
           <button onclick="window.analysisPanel.close()" 
                   style="background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
-            Fermer
+            Close
           </button>
         </div>
       </div>
@@ -965,13 +965,13 @@ showAnalysisError(analysisId, errorMessage) {
   renderFallbackContent(container, data) {
     container.innerHTML = `
       <div style="padding: 20px;">
-        <h3>📊 Analyse ${data.id}</h3>
-        <p><strong>VI:</strong> ${data.vi}</p>
-        <p><strong>VD:</strong> ${data.vd}</p>
+        <h3>📊 Analysis ${data.id}</h3>
+        <p><strong>IV:</strong> ${data.vi}</p>
+        <p><strong>DV:</strong> ${data.vd}</p>
         <p><strong>Relation:</strong> ${data.relation}</p>
-        <p><strong>Modérateur:</strong> ${data.moderator}</p>
-        <p><strong>Médiateur:</strong> ${data.mediator}</p>
-        <button onclick="window.analysisPanel.close()">Fermer</button>
+        <p><strong>Moderator:</strong> ${data.moderator}</p>
+        <p><strong>Mediator:</strong> ${data.mediator}</p>
+        <button onclick="window.analysisPanel.close()">Close</button>
       </div>
     `;
   }
@@ -980,12 +980,12 @@ showAnalysisError(analysisId, errorMessage) {
     
     const mockData = {
       id: analysisId,
-      title: `Analyse ${analysisId} - Titre APA à récupérer`,
-      vi: 'Variable à récupérer',
-      vd: 'Variable à récupérer',
+      title: `Analysis ${analysisId} - APA title pending`,
+      vi: 'Variable pending',
+      vd: 'Variable pending',
       relation: '+',
-      moderator: 'À déterminer',
-      mediator: 'À déterminer',
+      moderator: 'To be determined',
+      mediator: 'To be determined',
       categoryVI: 'N/A',
       categoryVD: 'N/A'
     };
@@ -1006,10 +1006,10 @@ showAnalysisError(analysisId, errorMessage) {
 
   getRelationText(relation) {
     switch(relation) {
-      case '+': return '+ Facteur de risque';
-      case '-': return '- Facteur protecteur';
-      case 'NS': return 'NS Non significatif';
-      default: return relation || 'Non défini';
+      case '+': return '+ Risk factor';
+      case '-': return '- Protective factor';
+      case 'NS': return 'NS Not significant';
+      default: return relation || 'Undefined';
     }
   }
 
@@ -1023,7 +1023,7 @@ showAnalysisError(analysisId, errorMessage) {
 
   exportAnalysis() {
     console.log(` Export analyse: ${this.currentAnalysisId}`);
-    alert(`Fonctionnalité d'export à implémenter pour l'analyse ${this.currentAnalysisId}`);
+    alert(`Export is not yet available for analysis ${this.currentAnalysisId}`);
   }
 }
 

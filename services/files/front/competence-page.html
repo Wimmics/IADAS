@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Questions de Compétences - IA-CAD</title>
+    <title>Guided Query — IA-CAD</title>
     <link rel="stylesheet" href="./doctor-page/doctor-page.css">
     <link rel="stylesheet" href="./competence-page/competence-page.css">
     <link rel="stylesheet" href="./input-competence-component/input-competence-component.css">
@@ -11,169 +11,122 @@
     <link rel="stylesheet" href="./analysis-panel/analysis-panel.css">
 </head>
 
-<header>
-    <h1>Questions de Compétences</h1>
-    <div class="logo-container">
-        <img src="./assets/logo_IA-CAD-No-Background.png" alt="Logo IA-CAD" class="logo">
-        <span class="logo-subtitle">IA-CAD : Utilisation de l'Intelligence Artificielle pour mieux Détecter et prévenir les attitudes et comportements alimentaires défavorables à la santé en Sport</span>
-    </div>
-    <div>
-        <button id="helpButton" class="header-btn">🔍 Aide</button>
-        <button id="switchChercheur" onclick="window.location.href='./index.html'">Accueil</button>
-    </div>
-</header>
-
 <body>
+    <header>
+        <h1>Guided Query</h1>
+        <div class="logo-container">
+            <img src="./assets/logo_IA-CAD-No-Background.png" alt="IA-CAD logo" class="logo">
+            <span class="logo-subtitle">IA-CAD: Using artificial intelligence to better detect and prevent unhealthy eating attitudes and behaviors in sport</span>
+        </div>
+        <div>
+            <button type="button" id="helpButton" class="header-btn">🔍 Help</button>
+            <button type="button" id="switchChercheur" onclick="window.location.href='./index.html'">Home</button>
+        </div>
+    </header>
+
     <div class="content-container">
         <input-competence-component></input-competence-component>
-       
-        <div id="results">
-            <div id="result-controls" style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <button id="viewTable" class="view-btn active" disabled>Tableau</button>
-                <button id="viewGraph" class="view-btn" disabled>Graphique</button>
-                <button id="viewSparql" class="view-btn" disabled>SPARQL</button>
-                <button id="viewStats" class="view-btn" disabled>Stats</button>
 
-                <div style="margin-left: 20px; display: flex; gap: 10px; align-items: center;">
-                    <button id="exportPNG" class="view-btn" style="background: #17a2b8;" disabled>
+        <div id="results">
+            <div id="result-controls" style="margin-bottom:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button id="viewTable" class="view-btn active" disabled>Table</button>
+                <button id="viewGraph" class="view-btn" disabled>Graph</button>
+                <button id="viewSparql" class="view-btn" disabled>SPARQL</button>
+                <button id="viewStats" class="view-btn" disabled>Statistics</button>
+
+                <div style="margin-left:20px; display:flex; gap:10px; align-items:center;">
+                    <button id="exportPNG" class="view-btn" style="background:#17a2b8;" disabled>
                         Export PNG
                     </button>
-                    <button id="exportExcel" class="view-btn" style="background: #8affbb;" disabled>
-                        Export Excel
+                    <button id="exportExcel" class="view-btn" style="background:#8affbb;" disabled>
+                        Export to Excel
                     </button>
-                    <button id="exportCSV" class="view-btn" style="background: #f39c12; color: white;" disabled>
-                        Télécharger CSV
+                    <button id="exportCSV" class="view-btn" style="background:#f39c12; color:white;" disabled>
+                        Download CSV
                     </button>
                 </div>
 
-                <div id="categoryFilterContainer" style="display:none; align-items:center; gap:8px; margin-left:auto; padding: 4px 10px; background:#f0f7ff; border-radius:8px; border:1px solid #c9dff5;">
-                    <label for="categoryFilter" style="font-size:13px; color:#1a3a5c; white-space:nowrap;">Catégorie VI :</label>
-                    <select id="categoryFilter" onchange="applyCategoryFilter()" style="padding:5px 10px; border:1px solid #b0c4de; border-radius:6px; font-size:13px; min-width:180px; color:#1a3a5c;">
-                        <option value="">Toutes les catégories</option>
+                <div id="categoryFilterContainer"
+                     style="display:none; align-items:center; gap:8px; margin-left:auto; padding:4px 10px; background:#f0f7ff; border-radius:8px; border:1px solid #c9dff5;">
+                    <label for="categoryFilter" style="font-size:13px; color:#1a3a5c; white-space:nowrap;">
+                        Independent variable category:
+                    </label>
+                    <select id="categoryFilter" onchange="applyCategoryFilter()"
+                            style="padding:5px 10px; border:1px solid #b0c4de; border-radius:6px; font-size:13px; min-width:180px; color:#1a3a5c;">
+                        <option value="">All categories</option>
                     </select>
                     <span id="filterCount" style="font-size:12px; color:#888; white-space:nowrap;"></span>
                 </div>
             </div>
-            
+
             <div id="result-display"></div>
         </div>
     </div>
 
-    <!-- Modal d'aide -->
-    <div id="helpModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
-        <div style="background-color: white; margin: 2% auto; padding: 20px; border-radius: 10px; width: 80%; max-width: 800px; max-height: 90%; overflow-y: auto; position: relative;">
-            <span id="closeHelp" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
-            
-            <h2 style="color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px;">🔍 Guide d'utilisation - Questions de Compétences</h2>
-            
-            <div style="margin: 20px 0;">
-                <h3 style="color: #2980b9; margin-top: 25px;">Interface accordéon</h3>
-                <p>En arrivant, vous avez un panneau accordéon qui vous permet de :</p>
-                <ul style="margin: 10px 0; padding-left: 20px;">
-                    <li>Composer la question que vous souhaitez</li>
-                    <li>Sélectionner le début et la suite de la question via des menus déroulants</li>
-                    <li>Construire des requêtes guidées sans connaître SPARQL</li>
-                </ul>
-                
-                <div style="background-color: #d1ecf1; border: 1px solid #bee5eb; padding: 10px; border-radius: 5px; margin: 10px 0;">
-                    <strong>Exemple de question :</strong><br>
-                    "Quels sont les ACADS dont le résultat de relation est ambigu ?"
-                </div>
-            </div>
+    <!-- Help dialog -->
+    <div id="helpModal" style="display:none; position:fixed; z-index:1000; inset:0; background:rgba(0,0,0,0.4);">
+        <div role="dialog" aria-modal="true" aria-labelledby="guidedHelpTitle"
+             style="background:white; color:#243b53; margin:4vh auto; padding:24px;
+                    border-radius:12px; width:90%; max-width:760px; max-height:88vh;
+                    overflow-y:auto; box-sizing:border-box; line-height:1.55;">
+            <button type="button" id="closeHelp" aria-label="Close help"
+                    style="float:right; background:transparent; color:#1a3a5c;
+                           border:0; font-size:26px; cursor:pointer;">&times;</button>
 
-            <div style="margin: 20px 0;">
-                <h3 style="color: #2980b9;">Modes de visualisation des résultats</h3>
-                
-                <h4 style="color: #27ae60; margin-top: 20px;">1. En tableau</h4>
-                <ul style="margin: 10px 0; padding-left: 20px;">
-                    <li>Affichage structuré sous forme de tableau</li>
-                    <li>En cliquant sur le lien d'ID analyse, un panneau s'ouvre avec l'analyse en question</li>
-                    <li>Il vous suffit de cliquer dessus pour avoir toutes les informations de cette analyse</li>
-                </ul>
+            <h2 id="guidedHelpTitle" style="color:#1a3a5c; margin-top:0;">Guided Query help</h2>
 
-                <h4 style="color: #27ae60; margin-top: 20px;">2. En graphe</h4>
-                <ul style="margin: 10px 0; padding-left: 20px;">
-                    <li><strong>Double-clic sur un nœud</strong> : Permet d'ouvrir un panneau avec toutes les analyses liées à ce nœud</li>
-                    <li>Les analyses récupérées peuvent être exportées en PDF avec leurs références APA</li>
-                    <li>Si vous cliquez sur une analyse, vous avez toutes les informations de cette analyse qui s'affichent</li>
-                    <li><strong>Clic droit prolongé sur un nœud</strong> : Permet d'afficher la hiérarchie de la variable sélectionnée</li>
-                </ul>
+            <h3>1. Choose a question category</h3>
+            <ul>
+                <li>
+                    <strong>Scoping</strong> — Explore what ATHENA covers, including unhealthy eating
+                    attitudes and behaviors (UEAB), associated factors, measurement instruments,
+                    and study populations.
+                </li>
+                <li>
+                    <strong>Validation</strong> — Count analyses in ATHENA and compare the reported
+                    counts with your source data.
+                </li>
+                <li>
+                    <strong>Relationships</strong> — Find records involving UEAB or psychosocial
+                    and sociocultural factors. You can also run examples with predefined criteria.
+                </li>
+            </ul>
 
-                <h4 style="color: #27ae60; margin-top: 20px;">3. En SPARQL</h4>
-                <ul style="margin: 10px 0; padding-left: 20px;">
-                    <li>Permet de voir la requête générée que vous pouvez utiliser dans un autre serveur</li>
-                    <li>Compatible avec GraphDB, Protégé et autres outils SPARQL</li>
-                </ul>
-            </div>
+            <h3>2. Run a search</h3>
+            <p>
+                Open a question group if needed, select a question, and review it in the
+                <strong>Selected question</strong> box. Click <strong>Search</strong> to run it or
+                <strong>Change question</strong> to make another selection.
+            </p>
+            <p>
+                If you see <strong>No results found</strong>, try another question or clear
+                the category filter if one is active.
+            </p>
 
-            <div style="margin: 20px 0;">
-                <h3 style="color: #2980b9;">Code couleur des visualisations</h3>
-                
-                <h4 style="color: #27ae60; margin-top: 20px;">Couleurs pour les ACADS (Variables Dépendantes)</h4>
-                <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
-                    <tr style="background-color: #f2f2f2;">
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Catégorie ACAD</th>
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Couleur</th>
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Description</th>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>DEAB</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px; background-color: #821111; color: white; text-align: center;">■</td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Rouge foncé - Troubles du comportement alimentaire définis</td>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>Multiple</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px; background-color: #f54542; color: white; text-align: center;">■</td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Rouge moyen - Analyses concernant plusieurs ACADS</td>
-                    </tr>
-                </table>
+            <h3>3. Explore the results</h3>
+            <ul>
+                <li>
+                    <strong>Table</strong> — Read the results and check the count above the table.
+                    When an analysis ID is a link, click it to open the analysis details.
+                </li>
+                <li>
+                    <strong>Graph</strong> — Explore relationships when the returned data supports
+                    a graph. Use the color legend to interpret nodes and links.
+                </li>
+                <li>
+                    <strong>SPARQL</strong> — View the query and its JSON results.
+                </li>
+                <li>
+                    <strong>Statistics</strong> — View summaries calculated from the results of
+                    the current search. Available statistics depend on the columns returned.
+                </li>
+            </ul>
 
-                <h4 style="color: #27ae60; margin-top: 20px;">Couleurs pour les Facteurs (Variables Indépendantes)</h4>
-                <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
-                    <tr style="background-color: #f2f2f2;">
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Catégorie de facteur</th>
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Couleur</th>
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Description</th>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>Facteur interpersonnel lié aux DEAB</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px; background-color: #00112b; color: white; text-align: center;">■</td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Bleu très foncé - Relations sociales, famille, pairs</td>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>Facteur intrapersonnel lié aux DEAB</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px; background-color: #0050ac; color: white; text-align: center;">■</td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Bleu foncé - Facteurs psychologiques individuels</td>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>Autres comportements</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px; background-color: #72a4d7; color: white; text-align: center;">■</td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Bleu moyen - Comportements non spécifiques aux DEAB</td>
-                    </tr>
-                </table>
-            </div>
-
-            <div style="margin: 20px 0;">
-                <h3 style="color: #2980b9;">Options d'export</h3>
-                <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
-                    <tr style="background-color: #f2f2f2;">
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Format</th>
-                        <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Description</th>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>Export PNG</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Récupère une photo/capture du résultat visuel</td>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>Export Excel</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Exporte le résultat dans un fichier Excel pour analyse</td>
-                    </tr>
-                    <tr>
-                        <td style="border: 1px solid #ddd; padding: 12px;"><strong>Export Turtle</strong></td>
-                        <td style="border: 1px solid #ddd; padding: 12px;">Récupère la partie de l'ontologie utilisable dans un autre outil</td>
-                    </tr>
-                </table>
-            </div>
+            <h3>4. Export results</h3>
+            <p>
+                Use <strong>Export to Excel</strong> or <strong>Download CSV</strong> to save
+                results. Use <strong>Export PNG</strong> to save an image of the graph.
+            </p>
         </div>
     </div>
 
@@ -194,29 +147,48 @@
     <script src="./js/query-stats.js"></script>
     <script src="./competence-page/competence-page.js"></script>
 
-    <!-- Templates pour les exports -->
+    <!-- Export templates -->
     <template id="export-image-template">
-        <button id="exportGraph" class="view-btn" style="background: #b0e0ff;">
+        <button id="exportGraph" class="view-btn" style="background:#b0e0ff;">
             Export PNG
         </button>
     </template>
 
     <template id="export-data-template">
-        <div class="export-data-controls" style="display: flex; gap: 10px; align-items: center;">
-            <select id="dataExportFormat" style="padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
-                <option value="csv">CSV (Tableaux)</option>
+        <div class="export-data-controls" style="display:flex; gap:10px; align-items:center;">
+            <select id="dataExportFormat" style="padding:8px; border-radius:4px; border:1px solid #ddd;">
+                <option value="csv">CSV (tables)</option>
                 <option value="turtle">Turtle (RDF)</option>
             </select>
-            <button id="exportDataBtn" class="view-btn" style="background: #17a2b8;">
-                Export Données
+            <button id="exportDataBtn" class="view-btn" style="background:#17a2b8;">
+                Export data
             </button>
         </div>
     </template>
 
-</body>
+    <footer>
+        <p>&copy; 2025 – IA-CAD. All rights reserved.</p>
+    </footer>
 
-<footer>
-    <p>&copy; 2025 – IA-CAD. Tous droits réservés.</p>
-</footer>
+    <script>
+        const guidedHelpButton = document.getElementById('helpButton');
+        const guidedHelpModal = document.getElementById('helpModal');
+        const guidedHelpClose = document.getElementById('closeHelp');
+
+        guidedHelpButton.addEventListener('click', () => {
+            guidedHelpModal.style.display = 'block';
+        });
+
+        guidedHelpClose.addEventListener('click', () => {
+            guidedHelpModal.style.display = 'none';
+        });
+
+        guidedHelpModal.addEventListener('click', (event) => {
+            if (event.target === guidedHelpModal) {
+                guidedHelpModal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
 
 </html>

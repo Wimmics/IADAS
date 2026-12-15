@@ -11,7 +11,7 @@ function loadLastUpdateDate() {
     const element = document.getElementById('lastUpdateDate');
 
     if (element) {
-        element.textContent = 'Date non disponible';
+        element.textContent = 'Date unavailable';
     }
 }
 

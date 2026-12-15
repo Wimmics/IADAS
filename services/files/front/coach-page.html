@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Interrogation de l'ontologie</title>
+    <title>Ontology Query — IA-CAD</title>
     <link rel="stylesheet" href="./coach-page/coach-page.css">
 </head>
 <body>
-    <h1>Bienvenue</h1>
-    <h3>Retour en mode standard : je réfléchirai à l’interface plus tard.</h3>
-    
-    <button id="switchHopePage" onclick="window.location.href = './index.html'">Page d’accueil</button>
-    
-    <h3>Veuillez saisir la VI</h3>
-    <input type="text" id="viInput" placeholder="Entrez la valeur de la VI">
-    
-    <h3>Veuillez saisir la VD</h3>
-    <input type="text" id="vdInput" placeholder="Entrez la valeur de la VD">
-    
+    <h1>Welcome</h1>
+    <h3>Standard mode. The interface will be reviewed later.</h3>
+
+    <button id="switchHopePage" onclick="window.location.href = './index.html'">Home</button>
+
+    <h3><label for="viInput">Independent variable (IV)</label></h3>
+    <input type="text" id="viInput" placeholder="Enter an independent variable">
+
+    <h3><label for="vdInput">Dependent variable (DV)</label></h3>
+    <input type="text" id="vdInput" placeholder="Enter a dependent variable">
+
     <br><br>
-    <button onclick="interrogerFuseki()">Exécuter la requête</button>
-    
+    <button onclick="interrogerFuseki()">Run query</button>
+
     <div id="resultats"></div>
 
     <script src="script.js"></script>

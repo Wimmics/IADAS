@@ -29,13 +29,13 @@ class OntologyGraphComponent {
       
     } catch (error) {
       console.error('Erreur lors de l\'initialisation:', error);
-      this.showError('Erreur lors de l\'initialisation du composant: ' + error.message);
+      this.showError('Could not initialize the graph: ' + error.message);
     }
   }
   
   render() {
     if (!this.renderer) {
-      this.showError('Renderer non initialisé');
+      this.showError('The graph renderer has not been initialized');
       return;
     }
     
@@ -53,7 +53,7 @@ class OntologyGraphComponent {
       
     } catch (error) {
       console.error('Erreur lors du rendu:', error);
-      this.showError('Erreur lors du rendu: ' + error.message);
+      this.showError('Could not display the graph: ' + error.message);
     }
   }
   
@@ -80,7 +80,7 @@ class OntologyGraphComponent {
         border: 1px solid #f5c6cb;
         margin: 10px 0;
       ">
-        <strong>Erreur:</strong> ${message}
+        <strong>Error:</strong> ${message}
       </div>
     `;
   }
@@ -95,7 +95,7 @@ class OntologyGraphComponent {
       this.render();
     } catch (error) {
       console.error('Erreur lors de la mise à jour:', error);
-      this.showError('Erreur lors de la mise à jour: ' + error.message);
+      this.showError('Could not update the graph: ' + error.message);
     }
   }
   
@@ -191,7 +191,7 @@ async function exportGraphToPNG() {
     try {
         const graphContainer = document.getElementById('graph-container');
         if (!graphContainer) {
-            alert('Aucun graphique à exporter');
+            alert('No graph to export');
             return;
         }
 
@@ -220,7 +220,7 @@ async function exportGraphToPNG() {
         
     } catch (error) {
         console.error('Erreur export:', error);
-        alert('Erreur lors de l\'export: ' + error.message);
+        alert('Could not export the graph: ' + error.message);
     }
 }
 

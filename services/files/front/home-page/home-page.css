@@ -417,3 +417,140 @@ footer {
 .home-layout .presentation {
     background-color: rgba(255, 255, 255, 0.65);
 }
+.home-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 18px clamp(16px, 4vw, 48px);
+    background-color: #fff;
+    border-bottom: 1px solid #d5e2ef;
+}
+
+.home-header .logo {
+    flex-shrink: 0;
+    height: 56px;
+    max-width: 90px;
+    margin: 0;
+    object-fit: contain;
+}
+
+.home-header-text {
+    min-width: 0;
+}
+
+.home-header h1 {
+    margin: 0 0 4px;
+    color: #173a5e;
+    font-size: clamp(20px, 3vw, 26px);
+}
+
+.home-header .logo-subtitle {
+    max-width: 68ch;
+    color: #475569;
+    font-size: 13px;
+    font-style: normal;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .home-header {
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .home-header .logo {
+        height: 42px;
+        max-width: 64px;
+    }
+}
+
+.home-layout .interaction-section {
+    flex: 1 1 440px;
+    max-width: 640px;
+    min-width: 0;
+}
+
+.home-query-section {
+    width: 100%;
+}
+
+.home-query-section h2 {
+    margin-bottom: 14px;
+    color: #173a5e;
+    font-size: 22px;
+}
+
+.home-query-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 14px;
+}
+
+.home-query-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid #d5e2ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #243b53;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.home-query-card:hover {
+    background: #f4f7fb;
+    border-color: #2e6da4;
+}
+
+.home-query-card h3 {
+    color: #173a5e;
+    font-size: 18px;
+}
+
+.home-query-card p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.home-query-link {
+    margin-top: auto;
+    color: #215783;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.home-query-section .home-admin-button {
+    margin-top: 16px;
+    padding: 9px 14px;
+    border: 1px solid #2e6da4;
+    border-radius: 6px;
+    background: #fff;
+    color: #215783;
+    font-size: 14px;
+}
+
+.home-query-section .home-admin-button:hover {
+    background: #eef5fc;
+}
+
+.home-query-card:focus-visible,
+.home-admin-button:focus-visible {
+    outline: 2px solid #2e6da4;
+    outline-offset: 3px;
+}
+
+/* Centrer le bouton au-dessus du bloc Ontology data */
+.home-query-section #updateButton {
+    display: block;
+    margin: 20px auto 0;
+}
+
+/* Agrandir le logo en arrière-plan */
+.home-layout::before {
+    background-size: min(85%, 1000px) auto;
+}

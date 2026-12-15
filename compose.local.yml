@@ -15,7 +15,7 @@
   gateway:
     container_name: iadas-local-gateway
     ports: !override
-      - "127.0.0.1:18000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET doit etre definie}"
       ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:?ADMIN_PASSWORD_HASH doit etre definie}"

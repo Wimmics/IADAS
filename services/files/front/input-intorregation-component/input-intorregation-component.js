@@ -79,6 +79,7 @@ class InputInterrogationComponent extends HTMLElement {
         let currentSelection = -1;
 
         input.addEventListener('input', (e) => {
+            delete input.dataset.selectedValue;
             const query = e.target.value.toLowerCase().trim();
             console.log(`⌨️ Input event sur ${inputId}:`, query);
             const data = getDataFn();
@@ -111,7 +112,7 @@ class InputInterrogationComponent extends HTMLElement {
                 case 'Enter':
                     e.preventDefault();
                     if (currentSelection >= 0 && items[currentSelection]) {
-                        this.selectItem(input, dropdown, items[currentSelection].textContent);
+                        this.selectItem(input, dropdown, items[currentSelection].dataset.value);
                         currentSelection = -1;
                     }
                     break;
@@ -146,11 +147,11 @@ class InputInterrogationComponent extends HTMLElement {
                 if (!item || typeof item !== 'string') {
                     return false;
                 }
-                return item.toLowerCase().includes(query);
+                return this.displayLabel(item).toLowerCase().includes(query);
             }).sort((a, b) => {
                 // Prioritize items that start with the query
-                const aStarts = a.toLowerCase().startsWith(query);
-                const bStarts = b.toLowerCase().startsWith(query);
+                const aStarts = this.displayLabel(a).toLowerCase().startsWith(query);
+                const bStarts = this.displayLabel(b).toLowerCase().startsWith(query);
 
                 if (aStarts && !bStarts) return -1;
                 if (!aStarts && bStarts) return 1;
@@ -163,13 +164,17 @@ class InputInterrogationComponent extends HTMLElement {
         }
 
         if (filteredData.length === 0) {
-            dropdown.innerHTML = '<div class="no-results">Aucun résultat trouvé</div>';
+            dropdown.innerHTML = '<div class="no-results">No results found</div>';
             console.log(`❌ Aucun résultat pour ${inputId}`);
         } else {
-            dropdown.innerHTML = filteredData
-                // .slice(0, 10) // pas de limite je prefere
-                .map(item => `<div class="autocomplete-item">${item}</div>`)
-                .join('');
+            dropdown.replaceChildren();
+            for (const value of filteredData) {
+                const option = document.createElement('div');
+                option.className = 'autocomplete-item';
+                option.dataset.value = value;
+                option.textContent = this.displayLabel(value);
+                dropdown.appendChild(option);
+            }
             console.log(`✅ Dropdown rempli pour ${inputId} avec ${filteredData.length} éléments`);
         }
 
@@ -177,7 +182,7 @@ class InputInterrogationComponent extends HTMLElement {
         dropdown.querySelectorAll('.autocomplete-item:not(.no-results)').forEach(item => {
             item.addEventListener('click', () => {
                 const input = this.querySelector(`#${inputId}`);
-                this.selectItem(input, dropdown, item.textContent);
+                this.selectItem(input, dropdown, item.dataset.value);
             });
         });
 
@@ -205,8 +210,21 @@ class InputInterrogationComponent extends HTMLElement {
     }
 
 
+    displayLabel(value) {
+        return value.replace(/%20/g, ' ');
+    }
+
+    getSearchValue(input) {
+        if (!input) return '';
+        const selectedValue = input.dataset.selectedValue;
+        return selectedValue && this.displayLabel(selectedValue) === input.value
+            ? selectedValue
+            : input.value;
+    }
+
     selectItem(input, dropdown, value) {
-        input.value = value;
+        input.dataset.selectedValue = value;
+        input.value = this.displayLabel(value);
         dropdown.classList.remove('show');
         this.updateSelection();
 
@@ -264,11 +282,11 @@ class InputInterrogationComponent extends HTMLElement {
         if (this.isQueryMode) {
             formMode.style.display = 'none';
             sparqlMode.style.display = 'block';
-            toggleBtn.textContent = 'Mode Formulaire';
+            toggleBtn.textContent = 'Form mode';
         } else {
             formMode.style.display = 'grid';
             sparqlMode.style.display = 'none';
-            toggleBtn.textContent = 'Mode SPARQL';
+            toggleBtn.textContent = 'SPARQL mode';
         }
     }
 
@@ -327,7 +345,7 @@ class InputInterrogationComponent extends HTMLElement {
         categories.forEach(category => {
             const option = document.createElement('option');
             option.value = category;
-            option.textContent = category;
+            option.textContent = this.displayLabel(category);
             categorySelect.appendChild(option);
         });
     }
@@ -344,7 +362,7 @@ class InputInterrogationComponent extends HTMLElement {
         this.allSportCategories.forEach(category => {
             const option = document.createElement('option');
             option.value = category;
-            option.textContent = category;
+            option.textContent = this.displayLabel(category);
             sportCategorySelect.appendChild(option);
         });
     }
@@ -355,9 +373,9 @@ class InputInterrogationComponent extends HTMLElement {
         if (selectedCategory === '') {
             this.availableVD = [...this.allVD];
             this.resetVariableInput('variableVD');
-            this.updatePlaceholder('variableVD', this.availableVD.length, 'facteurs VD');
+            this.updatePlaceholder('variableVD', this.availableVD.length, 'outcomes');
         } else {
-            // Appel à l'ontologie pour récupérer les facteurs VD filtrés
+            // Appel à l'ontologie pour récupérer les outcomes filtrés
             try {
                 const response = await fetch(`${window.location.origin}/api/interface-data?categoryVD=${encodeURIComponent(selectedCategory)}`);
                 const data = await response.json();
@@ -365,7 +383,7 @@ class InputInterrogationComponent extends HTMLElement {
                 if (data.success) {
                     this.availableVD = data.data.factorsVD.map(item => item.vd ? item.vd.value : item.value).sort();
                     this.resetVariableInput('variableVD');
-                    this.updatePlaceholder('variableVD', this.availableVD.length, 'facteurs VD');
+                    this.updatePlaceholder('variableVD', this.availableVD.length, 'outcomes');
                 }
             } catch (error) {
                 console.error('Erreur filtrage VD:', error);
@@ -379,9 +397,9 @@ class InputInterrogationComponent extends HTMLElement {
         if (selectedCategory === '') {
             this.availableVI = [...this.allVI];
             this.resetVariableInput('variableVI');
-            this.updatePlaceholder('variableVI', this.availableVI.length, 'facteurs VI');
+            this.updatePlaceholder('variableVI', this.availableVI.length, 'factors');
         } else {
-            // Appel à l'ontologie pour récupérer les facteurs VI filtrés
+            // Appel à l'ontologie pour récupérer les factors filtrés
             try {
                 const response = await fetch(`${window.location.origin}/api/interface-data?categoryVI=${encodeURIComponent(selectedCategory)}`);
                 const data = await response.json();
@@ -389,7 +407,7 @@ class InputInterrogationComponent extends HTMLElement {
                 if (data.success) {
                     this.availableVI = data.data.factorsVI.map(item => item.vi ? item.vi.value : item.value).sort();
                     this.resetVariableInput('variableVI');
-                    this.updatePlaceholder('variableVI', this.availableVI.length, 'facteurs VI');
+                    this.updatePlaceholder('variableVI', this.availableVI.length, 'factors');
                 }
             } catch (error) {
                 console.error('Erreur filtrage VI:', error);
@@ -402,7 +420,7 @@ class InputInterrogationComponent extends HTMLElement {
     }
 
     updatePlaceholder(inputId, count, type) {
-        this.querySelector(`#${inputId}`).placeholder = `Rechercher parmi ${count} ${type}...`;
+        this.querySelector(`#${inputId}`).placeholder = `Search among ${count} ${type}...`;
     }
 
     async handleSportCategoryChange() {
@@ -484,7 +502,7 @@ class InputInterrogationComponent extends HTMLElement {
             
         } catch (error) {
             console.error('Erreur lors du chargement depuis l\'ontologie:', error);
-            statusDiv.innerHTML = `<p style="color: red;">❌ Erreur : ${error.message}</p>`;
+            statusDiv.innerHTML = `<p style="color: red;">❌ Error: ${error.message}</p>`;
         }
     }
 
@@ -595,11 +613,11 @@ class InputInterrogationComponent extends HTMLElement {
     extractValuesFromOntology() {
         console.log('🔄 Extraction des valeurs depuis les données ontologie...');
 
-        // Extraire les facteurs VD depuis l'ontologie principale
+        // Extraire les outcomes depuis l'ontologie principale
         this.allVD = this.ontologyData.factorsVD.map(item => item.vd ? item.vd.value : item.value).sort();
         this.availableVD = [...this.allVD];
 
-        // Extraire les facteurs VI depuis l'ontologie principale
+        // Extraire les factors depuis l'ontologie principale
         this.allVI = this.ontologyData.factorsVI.map(item => item.vi ? item.vi.value : item.value).sort();
         this.availableVI = [...this.allVI];
 
@@ -631,8 +649,8 @@ class InputInterrogationComponent extends HTMLElement {
         this.populateSportCategorySelector();
         
         // Mettre à jour les placeholders
-        this.updatePlaceholder('variableVD', this.allVD.length, 'facteurs VD');
-        this.updatePlaceholder('variableVI', this.allVI.length, 'facteurs VI'); 
+        this.updatePlaceholder('variableVD', this.allVD.length, 'outcomes');
+        this.updatePlaceholder('variableVI', this.allVI.length, 'factors'); 
         this.updatePlaceholder('sportType', this.allSports.length, 'sports');
     }
 
@@ -662,13 +680,13 @@ class InputInterrogationComponent extends HTMLElement {
         console.log("🏃 Nombre de catégories sport disponibles:", this.availableSportCategories?.length || 0);
         console.log("🏃 Nombre de sports disponibles:", this.availableSports?.length || 0);
         
-        sportTypeInput.placeholder = `Rechercher parmi ${this.availableSports.length} sports...`;
+        sportTypeInput.placeholder = `Search among ${this.availableSports.length} sports...`;
         sportTypeInput.disabled = false;
 
         // Update placeholders
 
-        variableVIInput.placeholder = `Rechercher parmi ${this.availableVI.length} facteurs...`;
-        variableVDInput.placeholder = `Rechercher parmi ${this.availableVD.length} ACAD...`;
+        variableVIInput.placeholder = `Search among ${this.availableVI.length} factors…`;
+        variableVDInput.placeholder = `Search among ${this.availableVD.length} outcomes…`;
 
         // Enable interface
         variableVIInput.disabled = false;
@@ -692,13 +710,13 @@ class InputInterrogationComponent extends HTMLElement {
             const sportType = this.querySelector('#sportType');
 
             const searchData = {
-                selectedVI: variableVI ? variableVI.value : '',
-                selectedVD: variableVD ? variableVD.value : '',
+                selectedVI: this.getSearchValue(variableVI),
+                selectedVD: this.getSearchValue(variableVD),
                 categoryVI: categoryVI ? categoryVI.value : '',
                 categoryVD: categoryVD ? categoryVD.value : '',
                 gender: gender ? gender.value : '',
                 relationDirection: relationDirection ? relationDirection.value : '',
-                sportType: sportType ? sportType.value : '',
+                sportType: this.getSearchValue(sportType),
                 queryType: 'variable_relation'
             };
 
@@ -930,9 +948,9 @@ LIMIT 20`;
         const hasWhere = query.toLowerCase().includes('where');
 
         if (hasPrefix && hasSelect && hasWhere) {
-            validationDiv.innerHTML = '<p style="color: green;"> Syntaxe de base valide</p>';
+            validationDiv.innerHTML = '<p style="color: green;"> Basic syntax is valid</p>';
         } else {
-            validationDiv.innerHTML = '<p style="color: orange;">Vérifiez la syntaxe (PREFIX, SELECT, WHERE)</p>';
+            validationDiv.innerHTML = '<p style="color: orange;">Check the syntax (PREFIX, SELECT, WHERE)</p>';
         }
     }
 

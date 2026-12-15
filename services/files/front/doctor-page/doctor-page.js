@@ -340,22 +340,42 @@ function switchView(mode) {
 }
 
 function displayStatsView() {
+    if (!currentData?.results?.bindings?.length) {
+        displayTableView();
+        return;
+    }
     displayQueryStatsInContainer(currentData, 'result-display');
 }
 
 function displayTableView() {
     const displayDiv = document.getElementById('result-display');
 
-    if (!currentData || !currentData.results || !currentData.results.bindings) {
-        const template = document.getElementById('no-results-template');
-        const clone = template.content.cloneNode(true);
-        displayDiv.innerHTML = '';
-        displayDiv.appendChild(clone);
+    if (!currentData?.results?.bindings?.length) {
+        displayDiv.innerHTML = `
+            <div class="no-results" role="status" style="padding: 20px; text-align: center;">
+                <p><strong>No results found.</strong></p>
+                <p>Try changing or removing one or more filters.</p>
+            </div>
+        `;
         return;
     }
 
     const bindings = currentData.results.bindings;
     const variables = currentData.head.vars;
+
+    const columnLabels = new Map([
+        ['analysis', 'Analysis ID'],
+        ['vi', 'Related Factor'],
+        ['vd', 'Unhealthy Eating Attitudes and Behaviors'],
+        ['categoryVI', 'Related Factor CLASS'],
+        ['categoryVD', 'Unhealthy Eating Attitudes and Behaviors CLASS'],
+        ['mediator', 'Mediator'],
+        ['moderator', 'Moderator'],
+        ['relationDirection', 'Direction of the Relationship'],
+        ['gender', '   Sex   '],
+        ['sportName', 'Sport Name'],
+        ['meanAge', 'Mean Age']
+    ]);
 
     let tableHTML = `
         <div style="overflow-x: auto; margin: 10px 0;">
@@ -371,10 +391,11 @@ function displayTableView() {
                         ${variables.map(v => `<th style="
                             border: 1px solid #ddd; 
                             padding: 6px 8px; 
-                            text-align: left;
+                            text-align: center;
+                            ${v === "gender" ? "min-width: 40px;" : ""}
                             font-weight: 600;
                             font-size: 12px;
-                        ">${v}</th>`).join('')}
+                        ">${columnLabels.get(v) ?? v}</th>`).join('')}
                     </tr>
                 </thead>
                 <tbody>
@@ -401,6 +422,7 @@ function displayTableView() {
             tableHTML += `<td style="
                 border: 1px solid #ddd; 
                 padding: 4px 8px;
+                text-align: center;
                 vertical-align: top;
                 word-break: break-word;
                 max-width: 200px;
@@ -449,13 +471,13 @@ async function openAnalysisPanelFromTable(analysisId, event) {
         // Vérifier que les services sont disponibles
         if (typeof window.analysisPanel === 'undefined') {
             console.error('❌ AnalysisPanel non disponible !');
-            alert('Erreur: Le panneau d\'analyse n\'est pas disponible.');
+            alert('The analysis panel is unavailable.');
             return;
         }
         
         if (typeof window.fusekiRetriever === 'undefined') {
             console.error('❌ FusekiAnalysisRetriever non disponible !');
-            alert('Erreur: Le système de récupération des données n\'est pas disponible.');
+            alert('The data retrieval service is unavailable.');
             return;
         }
         
@@ -476,7 +498,7 @@ async function openAnalysisPanelFromTable(analysisId, event) {
         
         // Créer un objet nodeData factice avec l'ID d'analyse
         const nodeData = {
-            label: `Analyse ${cleanAnalysisId}`,
+            label: `Analysis ${cleanAnalysisId}`,
             analyses: [cleanAnalysisId],
             type: 'analysis_link'
         };
@@ -491,20 +513,20 @@ async function openAnalysisPanelFromTable(analysisId, event) {
         
         if (!analysisData || analysisData.length === 0) {
             console.warn('⚠️ Aucune donnée d\'analyse récupérée');
-            alert('Aucune donnée trouvée pour cette analyse.');
+            alert('No data found for this analysis.');
             return;
         }
         
         // Ouvrir le panneau avec les données
         console.log('🔍 DEBUG: Ouverture du panneau...');
-        window.analysisPanel.openMultipleAnalyses(`Analyse ${analysisId}`, analysisData);
+        window.analysisPanel.openMultipleAnalyses(`Analysis ${analysisId}`, analysisData);
         
         console.log('✅ Panneau ouvert avec succès');
         
     } catch (error) {
         console.error('❌ ERREUR ouverture panneau:', error);
         console.error('❌ Stack:', error.stack);
-        alert(`Erreur lors de l'ouverture du panneau d'analyse: ${error.message}`);
+        alert(`Could not open the analysis panel: ${error.message}`);
     }
 }
 
@@ -1179,6 +1201,10 @@ async function exportGraphToPNG() {
     }
 }
 function displayGraphView() {
+    if (!currentData?.results?.bindings?.length) {
+        displayTableView();
+        return;
+    }
     const displayDiv = document.getElementById('result-display');
 
     try {

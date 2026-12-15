@@ -274,3 +274,79 @@
         padding: 10px;
     }
 }
+.competence-input-container {
+    padding: 18px;
+    background: #f4f8fc;
+    border: 1px solid #d5e2ef;
+    color: #173a5e;
+}
+
+.competence-input-container .header-controls {
+    justify-content: flex-start;
+}
+
+.competence-input-container .header-controls h2 {
+    color: #173a5e;
+    font-size: 19px;
+}
+
+.competence-input-container [data-question-tab] {
+    flex: 1 1 190px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.competence-input-container [data-question-tab]:focus-visible,
+.competence-input-container .sub-option:focus-visible {
+    outline: 3px solid #2e6da4;
+    outline-offset: -3px;
+}
+
+.competence-input-container .accordion-section {
+    height: auto;
+    max-height: 420px;
+    border: 1px solid #d5e2ef;
+    background: white;
+}
+
+.competence-input-container .accordion-content.expanded {
+    height: auto;
+    overflow: visible;
+}
+
+.competence-input-container .accordion-header,
+.competence-input-container .sub-option {
+    padding: 12px 14px;
+}
+
+.competence-input-container button.sub-option {
+    width: 100%;
+    border: 0;
+    background: white;
+    text-align: left;
+}
+
+.competence-input-container .accordion-header h3,
+.competence-input-container .accordion-icon,
+.competence-input-container .sub-option span:last-child {
+    color: #173a5e;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.competence-input-container .accordion-header:hover,
+.competence-input-container .sub-option:hover {
+    background: #eef5fc;
+}
+
+.competence-input-container .sub-option.selected {
+    background: #dcecfb;
+    box-shadow: inset 3px 0 #2e6da4;
+}
+
+.competence-input-container .selected-info h4,
+.competence-input-container .selected-info p {
+    font-size: 14px;
+    line-height: 1.4;
+}

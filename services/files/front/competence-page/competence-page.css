@@ -334,3 +334,101 @@ footer {
 ::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
 }
+
+/* Guided Query selection and result controls */
+.competence-input-container #selectedQuestion {
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #c9daeb;
+    border-left: 4px solid #2e6da4;
+    border-radius: 8px;
+}
+
+#selectedQuestion .selected-info {
+    display: block;
+    margin-bottom: 14px;
+}
+
+#selectedQuestion .selected-info h4 {
+    margin-bottom: 6px;
+    color: #1a3a5c;
+    font-size: 13px;
+}
+
+#selectedQuestion #selectedQuestionText {
+    color: #243b53;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#selectedQuestion button {
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid #2e6da4;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+#selectedQuestion #searchBtn { background: #2e6da4; color: #fff; }
+#selectedQuestion #searchBtn:hover { background: #1a5276; }
+#selectedQuestion #resetBtn { background: #fff; color: #215783; }
+#selectedQuestion #resetBtn:hover { background: #eef5fc; }
+
+#result-controls .guided-result-count {
+    flex: 0 0 100%;
+    margin: 0 0 2px;
+    color: #1a3a5c;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+#result-controls > .view-btn {
+    min-height: 40px;
+    padding: 8px 13px;
+    border-radius: 6px;
+}
+
+#result-controls > .view-btn.active:not(:disabled) {
+    background: #245c8c;
+    border-color: #245c8c;
+    color: #fff;
+    font-weight: 700;
+}
+
+#result-controls > div {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+#selectedQuestion button:focus-visible,
+#result-controls .view-btn:focus-visible {
+    outline: 2px solid #2e6da4;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    #selectedQuestion button {
+        width: 100%;
+        margin: 4px 0;
+    }
+
+    #result-controls > .view-btn {
+        flex: 1 1 100px;
+    }
+
+    #result-controls > div {
+        flex-basis: 100%;
+        margin-left: 0 !important;
+    }
+}
+.competence-input-container #selectedQuestion {
+    max-width: 720px;
+    margin: 16px auto 0;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+#selectedQuestion .selected-info {
+    text-align: center;
+}

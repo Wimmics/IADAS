@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <!DOCTYPE html>
         <html>
         <head>
-            <title>Prévisualisation - Nouvelle analyse</title>
+            <title>Preview — New analysis</title>
             <style>
                 body { font-family: Arial, sans-serif; margin: 20px; }
                 .section { margin-bottom: 30px; border: 1px solid #ddd; padding: 15px; border-radius: 8px; }
@@ -60,60 +60,60 @@ document.addEventListener('DOMContentLoaded', function () {
             </style>
         </head>
         <body>
-            <h1>Prévisualisation de la nouvelle analyse</h1>
+            <h1>New analysis preview</h1>
             
             <div class="section">
                 <h2>Article</h2>
                 <div class="field"><label>DOI:</label><span class="${data.doi === 'N.A.' ? 'na' : ''}">${data.doi}</span></div>
-                <div class="field"><label>Titre:</label><span class="${data.title === 'N.A.' ? 'na' : ''}">${data.title}</span></div>
-                <div class="field"><label>Auteurs:</label><span class="${data.authors === 'N.A.' ? 'na' : ''}">${data.authors}</span></div>
+                <div class="field"><label>Title:</label><span class="${data.title === 'N.A.' ? 'na' : ''}">${data.title}</span></div>
+                <div class="field"><label>Authors:</label><span class="${data.authors === 'N.A.' ? 'na' : ''}">${data.authors}</span></div>
                 <div class="field"><label>Journal:</label><span class="${data.journal === 'N.A.' ? 'na' : ''}">${data.journal}</span></div>
-                <div class="field"><label>Année:</label><span class="${data.year === 'N.A.' ? 'na' : ''}">${data.year}</span></div>
-                <div class="field"><label>Pays:</label><span class="${data.country === 'N.A.' ? 'na' : ''}">${data.country}</span></div>
-                <div class="field"><label>Type d'étude:</label><span class="${data.studyType === 'N.A.' ? 'na' : ''}">${data.studyType}</span></div>
+                <div class="field"><label>Year:</label><span class="${data.year === 'N.A.' ? 'na' : ''}">${data.year}</span></div>
+                <div class="field"><label>Country:</label><span class="${data.country === 'N.A.' ? 'na' : ''}">${data.country}</span></div>
+                <div class="field"><label>Study type:</label><span class="${data.studyType === 'N.A.' ? 'na' : ''}">${data.studyType}</span></div>
             </div>
             
             <div class="section">
-                <h2>Analyse</h2>
+                <h2>Analysis</h2>
                 <div class="field"><label>ID:</label><span class="${data.analysisId === 'N.A.' ? 'na' : ''}">${data.analysisId}</span></div>
                 <div class="field"><label>Type:</label><span class="${data.typeOfAnalysis === 'N.A.' ? 'na' : ''}">${data.typeOfAnalysis}</span></div>
-                <div class="field"><label>Multiplicité:</label><span class="${data.analysisMultiplicity === 'N.A.' ? 'na' : ''}">${data.analysisMultiplicity}</span></div>
-                <div class="field"><label>Taille échantillon:</label><span class="${data.sampleSizeMobilized === 'N.A.' ? 'na' : ''}">${data.sampleSizeMobilized}</span></div>
+                <div class="field"><label>Multiplicity:</label><span class="${data.analysisMultiplicity === 'N.A.' ? 'na' : ''}">${data.analysisMultiplicity}</span></div>
+                <div class="field"><label>Sample size:</label><span class="${data.sampleSizeMobilized === 'N.A.' ? 'na' : ''}">${data.sampleSizeMobilized}</span></div>
             </div>
             
             <div class="section">
                 <h2>Population</h2>
-                <div class="field"><label>Taille totale:</label><span class="${data.sampleSize === 'N.A.' ? 'na' : ''}">${data.sampleSize}</span></div>
-                <div class="field"><label>Genre:</label><span class="${data.gender === 'N.A.' ? 'na' : ''}">${data.gender}</span></div>
+                <div class="field"><label>Total sample size:</label><span class="${data.sampleSize === 'N.A.' ? 'na' : ''}">${data.sampleSize}</span></div>
+                <div class="field"><label>Gender:</label><span class="${data.gender === 'N.A.' ? 'na' : ''}">${data.gender}</span></div>
                 <div class="field"><label>Description:</label><span class="${data.population === 'N.A.' ? 'na' : ''}">${data.population}</span></div>
             </div>
             
             <div class="section">
                 <h2>Sport</h2>
-                <div class="field"><label>Nom:</label><span class="${data.sportName === 'N.A.' ? 'na' : ''}">${data.sportName}</span></div>
-                <div class="field"><label>Niveau:</label><span class="${data.sportLevel === 'N.A.' ? 'na' : ''}">${data.sportLevel}</span></div>
+                <div class="field"><label>Name:</label><span class="${data.sportName === 'N.A.' ? 'na' : ''}">${data.sportName}</span></div>
+                <div class="field"><label>Level:</label><span class="${data.sportLevel === 'N.A.' ? 'na' : ''}">${data.sportLevel}</span></div>
             </div>
             
             <div class="section">
                 <h2>Variables</h2>
-                <h3>Variable Dépendante</h3>
-                <div class="field"><label>Nom VD:</label><span class="${data.vdName === 'N.A.' ? 'na' : ''}">${data.vdName}</span></div>
-                <div class="field"><label>Catégorie VD:</label><span class="${data.vdCategory === 'N.A.' ? 'na' : ''}">${data.vdCategory}</span></div>
+                <h3>Dependent variable</h3>
+                <div class="field"><label>DV name:</label><span class="${data.vdName === 'N.A.' ? 'na' : ''}">${data.vdName}</span></div>
+                <div class="field"><label>DV category:</label><span class="${data.vdCategory === 'N.A.' ? 'na' : ''}">${data.vdCategory}</span></div>
                 
-                <h3>Variable Indépendante</h3>
-                <div class="field"><label>Nom VI:</label><span class="${data.viName === 'N.A.' ? 'na' : ''}">${data.viName}</span></div>
-                <div class="field"><label>Catégorie VI:</label><span class="${data.viCategory === 'N.A.' ? 'na' : ''}">${data.viCategory}</span></div>
+                <h3>Independent variable</h3>
+                <div class="field"><label>IV name:</label><span class="${data.viName === 'N.A.' ? 'na' : ''}">${data.viName}</span></div>
+                <div class="field"><label>IV category:</label><span class="${data.viCategory === 'N.A.' ? 'na' : ''}">${data.viCategory}</span></div>
             </div>
             
             <div class="section">
-                <h2>Relations statistiques</h2>
-                <div class="field"><label>Coefficient r:</label><span class="${data.degreR === 'N.A.' ? 'na' : ''}">${data.degreR}</span></div>
-                <div class="field"><label>Valeur p:</label><span class="${data.degreP === 'N.A.' ? 'na' : ''}">${data.degreP}</span></div>
+                <h2>Statistical relationships</h2>
+                <div class="field"><label>Correlation coefficient (r):</label><span class="${data.degreR === 'N.A.' ? 'na' : ''}">${data.degreR}</span></div>
+                <div class="field"><label>p-value:</label><span class="${data.degreP === 'N.A.' ? 'na' : ''}">${data.degreP}</span></div>
                 <div class="field"><label>R²:</label><span class="${data.degreR2 === 'N.A.' ? 'na' : ''}">${data.degreR2}</span></div>
-                <div class="field"><label>Résultat:</label><span class="${data.resultatRelation === 'N.A.' ? 'na' : ''}">${data.resultatRelation}</span></div>
+                <div class="field"><label>Outcome:</label><span class="${data.resultatRelation === 'N.A.' ? 'na' : ''}">${data.resultatRelation}</span></div>
             </div>
             
-            <button onclick="window.close()" style="padding: 10px 20px; background: #2980b9; color: white; border: none; border-radius: 5px; margin-top: 20px;">Fermer</button>
+            <button onclick="window.close()" style="padding: 10px 20px; background: #2980b9; color: white; border: none; border-radius: 5px; margin-top: 20px;">Close</button>
         </body>
         </html>`;
 
@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Fonction pour envoyer les requêtes SPARQL au serveur - VERSION CORRIGÉE
     // Fonction pour envoyer les requêtes SPARQL au serveur - VERSION COMPLÈTEMENT CORRIGÉE
     async function sendToServer(formData, sparqlQueries) {
-        console.log(' Envoi au serveur...');
+        console.log(' Sending to the server…');
 
         // ✅ CORRECTION : URL cohérente avec endpoint correct
         const serverURL = 'update-analysis'; // passerelle en production
@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
             console.error(' Erreur réseau:', error);
-            throw new Error(`Erreur de connexion au serveur: ${error.message}`);
+            throw new Error(`Could not connect to the server: ${error.message}`);
         }
     }
 
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const data = collectFormData();
 
         // Afficher un loading
-        submitBtn.textContent = 'Génération SPARQL...';
+        submitBtn.textContent = 'Generating SPARQL…';
         submitBtn.disabled = true;
         submitBtn.classList.add('loading');
 
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             // Envoyer au serveur
-            submitBtn.textContent = 'Envoi au serveur...';
+            submitBtn.textContent = 'Sending to the server…';
 
             sendToServer(data, sparqlQueries)
                 .then(result => {
@@ -230,14 +230,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     if (result.success) {
                         // Succès complet
-                        const successMsg = `✅ Analyse ajoutée avec succès !
+                        const successMsg = `✅ Analysis added successfully.
                         
-📊 Résultats:
-• ${result.data.results.successCount} objets créés
-• Temps d'exécution: ${result.data.executionTime}ms
-• ID d'analyse: ${result.data.analysisId}
+📊 Results:
+• ${result.data.results.successCount} objects created
+• Execution time: ${result.data.executionTime}ms
+• Analysis ID: ${result.data.analysisId}
 
-Tous les objets ont été créés dans Fuseki.`;
+All objects were created in Fuseki.`;
 
                         alert(successMsg);
                         
@@ -247,56 +247,56 @@ Tous les objets ont été créés dans Fuseki.`;
                         }
 
                         // Optionnel : réinitialiser le formulaire
-                        if (confirm('Voulez-vous réinitialiser le formulaire pour ajouter une nouvelle analyse ?')) {
+                        if (confirm('Reset the form to add another analysis?')) {
                             form.reset();
                         }
 
                     } else if (result.partial) {
                         // Succès partiel
-                        const partialMsg = `⚠️ Analyse partiellement ajoutée
+                        const partialMsg = `⚠️ Analysis partially added
                         
-📊 Résultats:
-• ${result.data.results.successCount}/${result.data.results.totalQueries} objets créés
-• ${result.data.results.errorCount} erreurs
-• Temps d'exécution: ${result.data.executionTime}ms
+📊 Results:
+• ${result.data.results.successCount}/${result.data.results.totalQueries} objects created
+• ${result.data.results.errorCount} errors
+• Execution time: ${result.data.executionTime}ms
 
-Vérifiez la console pour les détails des erreurs.`;
+Check the browser console for error details.`;
 
                         alert(partialMsg);
 
                     } else {
                         // Échec complet
-                        const errorMsg = `❌ Échec de l'ajout de l'analyse
+                        const errorMsg = `❌ Could not add the analysis
                         
-Erreur: ${result.data.message}
-Temps d'exécution: ${result.data.executionTime}ms
+Error: ${result.data.message}
+Execution time: ${result.data.executionTime}ms
 
-Vérifiez la console pour plus de détails.`;
+Check the browser console for details.`;
 
                         alert(errorMsg);
                     }
                 })
                 .catch(error => {
                     console.error(' Erreur lors de l\'envoi:', error);
-                    alert(`Erreur de connexion au serveur:
+                    alert(`Could not connect to the server:
                     
 ${error.message}
 
-Vérifiez que le serveur SPARQL est démarré sur le port 8003.`);
+Check that the SPARQL server is running on port 8003.`);
                 })
                 .finally(() => {
                     // Réinitialiser le bouton dans tous les cas
-                    submitBtn.textContent = 'Ajouter l\'analyse';
+                    submitBtn.textContent = 'Add analysis';
                     submitBtn.disabled = false;
                     submitBtn.classList.remove('loading');
                 });
 
         } catch (error) {
             console.error('Erreur lors de la génération SPARQL:', error);
-            alert('Erreur lors de la génération des requêtes SPARQL. Vérifiez la console.');
+            alert('Could not generate the SPARQL queries. Check the browser console.');
 
             // Réinitialiser le bouton
-            submitBtn.textContent = 'Ajouter l\'analyse';
+            submitBtn.textContent = 'Add analysis';
             submitBtn.disabled = false;
             submitBtn.classList.remove('loading');
         }

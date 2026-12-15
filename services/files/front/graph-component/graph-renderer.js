@@ -297,7 +297,7 @@ class GraphRenderer {
       .style('fill', '#FF9800')
       .style('font-weight', 'bold')
       .style('pointer-events', 'none')
-      .text('🌳 Hiérarchie');
+      .text('🌳 Hierarchy');
   }
 
   hideLongClickProgress() {
@@ -316,7 +316,7 @@ class GraphRenderer {
 
       // Vérifier que le service hiérarchie est disponible
       if (typeof window.hierarchyService === 'undefined') {
-        this.showHierarchyError(nodeData, 'Service hiérarchie non disponible');
+        this.showHierarchyError(nodeData, 'Hierarchy service unavailable');
         return;
       }
 
@@ -330,14 +330,14 @@ class GraphRenderer {
       this.hideHierarchyLoading();
 
       if (!hierarchyData.success) {
-        this.showHierarchyError(nodeData, 'Aucune hiérarchie trouvée');
+        this.showHierarchyError(nodeData, 'No hierarchy found');
         return;
       }
 
       // Vérifier s'il y a des données hiérarchiques
       const stats = window.hierarchyService.getHierarchyStats(hierarchyData);
       if (stats.isEmpty) {
-        this.showHierarchyError(nodeData, 'Concept sans hiérarchie parent/enfant');
+        this.showHierarchyError(nodeData, 'This concept has no parent or child concepts');
         return;
       }
 
@@ -618,14 +618,14 @@ class GraphRenderer {
     // Vérifier que le panneau est disponible
     if (typeof window.analysisPanel === 'undefined') {
       console.error('AnalysisPanel non disponible ! Assurez-vous qu\'il est chargé.');
-      alert('Erreur: Le panneau d\'analyse n\'est pas disponible.\n\nVérifiez que analysis-panel.js est chargé.');
+      alert('Error: The analysis panel is unavailable.\n\nCheck that analysis-panel.js is loaded.');
       return;
     }
 
     // Vérifier que FusekiAnalysisRetriever est disponible
     if (typeof window.fusekiRetriever === 'undefined') {
       console.error('FusekiAnalysisRetriever non disponible ! Assurez-vous qu\'il est chargé.');
-      alert('Erreur: Le système de récupération Fuseki n\'est pas disponible.\n\nVérifiez que fuseki-analysis-retriever.js est chargé.');
+      alert('Error: The Fuseki data service is unavailable.\n\nCheck that fuseki-analysis-retriever.js is loaded.');
       return;
     }
 
@@ -655,7 +655,7 @@ class GraphRenderer {
           rawData: {
             Analysis_ID: id,
             Title: `Analyse ${id} (erreur Fuseki)`,
-            Authors: 'Erreur de récupération',
+            Authors: 'Data retrieval error',
             'Year ': 'N/A',
             ERROR: error.message
           }
@@ -668,7 +668,7 @@ class GraphRenderer {
         );
 
         // Optionnel : afficher une notification
-        if (confirm(`Erreur lors de la récupération des données depuis Fuseki:\n\n${error.message}\n\nVoulez-vous réessayer ?`)) {
+        if (confirm(`Could not retrieve data from Fuseki:\n\n${error.message}\n\nRetry?`)) {
           // Réessayer après un délai
           setTimeout(() => this.openAnalysisPanel(nodeData), 1000);
         }
@@ -693,7 +693,7 @@ class GraphRenderer {
       rawData: {
         Analysis_ID: analysisId,
         Title: `Analyse ${analysisId} (erreur)`,
-        Authors: 'Données non disponibles',
+        Authors: 'Data unavailable',
         Year: 'N/A'
       }
     };
@@ -738,10 +738,10 @@ class GraphRenderer {
 
     let tooltipText = `<strong>${formatGraphLabel(d.label)}</strong><br/>`;
     tooltipText += `Type: ${d.type}<br/>`;
-    if (d.category) tooltipText += `Catégorie: ${d.category}<br/>`;
+    if (d.category) tooltipText += `Category: ${d.category}<br/>`;
     if (d.analyses) tooltipText += `Analyses: ${d.analyses.length}<br/>`;
-    else if (d.analysisId) tooltipText += `Analyse: ${d.analysisId}<br/>`;
-    tooltipText += `<em>Double-clic pour ouvrir le panneau</em>`;
+    else if (d.analysisId) tooltipText += `Analysis: ${d.analysisId}<br/>`;
+    tooltipText += `<em>Double-click to open the analysis panel</em>`;
 
     tooltip.html(tooltipText)
       .style('left', (event.pageX + 10) + 'px')
@@ -765,7 +765,7 @@ class GraphRenderer {
   //     .attr('class', 'graph-controls')
   //     .style('margin-bottom', '10px');
 
-  //   // Légende des couleurs
+  //   // Color legend
   //   this.addColorLegend(controls);
 
   //   // Instructions d'interaction
@@ -805,7 +805,7 @@ class GraphRenderer {
       .style('color', '#2c3e50')
       .style('border-bottom', '2px solid #3498db')
       .style('padding-bottom', '5px')
-      .text('🎨 Légende des couleurs');
+      .text('🎨 Color legend');
 
     // Bouton pour fermer/ouvrir la légende
     const toggleButton = headerDiv.append('button')
@@ -818,13 +818,13 @@ class GraphRenderer {
       .style('color', '#6c757d')
       .style('transition', 'all 0.2s ease')
       .text('─')
-      .attr('title', 'Fermer la légende');
+      .attr('title', 'Close legend');
 
     // Conteneur pour le contenu de la légende
     const contentContainer = legendContainer.append('div')
       .attr('class', 'legend-content');
 
-    // Section Variables Dépendantes (ACADS)
+    // Section Dependent variables (DEAB)
     const acadSection = contentContainer.append('div')
       .style('margin-bottom', '20px');
 
@@ -833,7 +833,7 @@ class GraphRenderer {
       .style('font-size', '14px')
       .style('font-weight', 'bold')
       .style('color', '#27ae60')
-      .text('Variables Dépendantes (ACADS)');
+      .text('Dependent variables (DEAB)');
 
     const acadLegend = acadSection.append('div')
       .style('display', 'flex')
@@ -842,8 +842,8 @@ class GraphRenderer {
 
     // Éléments ACADS avec couleurs du parser
     const acadItems = [
-      { label: 'DEAB', color: '#f54542', description: 'Troubles du comportement alimentaire définis' },
-      { label: 'Multiple', color: '#821111', description: 'Analyses concernant plusieurs ACADS' }
+      { label: 'DEAB', color: '#f54542', description: 'Defined eating disorders' },
+      { label: 'Multiple', color: '#821111', description: 'Analyses involving multiple DEAB outcomes' }
     ];
 
     acadItems.forEach(item => {
@@ -872,7 +872,7 @@ class GraphRenderer {
         .text(`- ${item.description}`);
     });
 
-    // Section Variables Indépendantes (Facteurs)
+    // Section Independent variables (factors)
     const factorSection = contentContainer.append('div')
       .style('margin-bottom', '20px');
 
@@ -881,7 +881,7 @@ class GraphRenderer {
       .style('font-size', '14px')
       .style('font-weight', 'bold')
       .style('color', '#27ae60')
-      .text('Variables Indépendantes (Facteurs)');
+      .text('Independent variables (factors)');
 
     const factorLegend = factorSection.append('div')
       .style('display', 'flex')
@@ -890,10 +890,10 @@ class GraphRenderer {
 
     // Éléments Facteurs avec couleurs du parser
     const factorItems = [
-      { label: 'Interpersonnel DEAB', color: '#00112b', description: 'Relations sociales, famille, pairs' },
-      { label: 'Intrapersonnel DEAB', color: '#0050ac', description: 'Facteurs psychologiques individuels' },
-      { label: 'Autres comportements', color: '#72a4d7', description: 'Comportements non spécifiques aux DEAB' },
-      { label: 'Socioculturel DEAB', color: '#bee0fd', description: 'Facteurs culturels et sociétaux' }
+      { label: 'Interpersonal DEAB factors', color: '#00112b', description: 'Social relationships, family, and peers' },
+      { label: 'Intrapersonal DEAB factors', color: '#0050ac', description: 'Individual psychological factors' },
+      { label: 'Other behaviors', color: '#72a4d7', description: 'Behaviors not specific to DEAB' },
+      { label: 'Sociocultural DEAB factors', color: '#bee0fd', description: 'Cultural and societal factors' }
     ];
 
     factorItems.forEach(item => {
@@ -923,7 +923,7 @@ class GraphRenderer {
         .text(`- ${item.description}`);
     });
 
-    // Section Médiateurs/Modérateurs
+    // Section Mediators/Moderators
     const mediatorSection = contentContainer.append('div')
       .style('margin-bottom', '15px');
 
@@ -932,7 +932,7 @@ class GraphRenderer {
       .style('font-size', '14px')
       .style('font-weight', 'bold')
       .style('color', '#27ae60')
-      .text('Médiateurs et Modérateurs');
+      .text('Mediators and moderators');
 
     const mediatorLegend = mediatorSection.append('div')
       .style('display', 'flex')
@@ -940,8 +940,8 @@ class GraphRenderer {
       .style('gap', '15px');
 
     const mediatorItems = [
-      { label: 'Médiateur', color: '#FFD700', description: 'Variable intermédiaire' },
-      { label: 'Modérateur', color: '#FF8C00', description: 'Variable modifiante' }
+      { label: 'Mediator', color: '#FFD700', description: 'Intermediate variable' },
+      { label: 'Moderator', color: '#FF8C00', description: 'Variable that modifies the relationship' }
     ];
 
     mediatorItems.forEach(item => {
@@ -978,7 +978,7 @@ class GraphRenderer {
       .style('font-size', '14px')
       .style('font-weight', 'bold')
       .style('color', '#27ae60')
-      .text('Types de relations (couleurs des liens)');
+      .text('Relationship types (link colors)');
 
     const relationLegend = relationSection.append('div')
       .style('display', 'flex')
@@ -986,9 +986,9 @@ class GraphRenderer {
       .style('gap', '15px');
 
     const relationItems = [
-      { label: 'Facteur de risque (+)', color: '#E53E3E', description: 'Relation positive' },
-      { label: 'Facteur protecteur (-)', color: '#38A169', description: 'Relation négative/protectrice' },
-      { label: 'Non significatif (NS)', color: '#718096', description: 'Relation non significative' }
+      { label: 'Risk factor (+)', color: '#E53E3E', description: 'Positive relationship' },
+      { label: 'Protective factor (-)', color: '#38A169', description: 'Negative or protective relationship' },
+      { label: 'Not significant (NS)', color: '#718096', description: 'Non-significant relationship' }
     ];
 
     relationItems.forEach(item => {
@@ -1033,15 +1033,15 @@ class GraphRenderer {
       .style('color', '#7f8c8d')
       .style('line-height', '1.4');
 
-    instructions.append('div').text('• Double-clic sur un nœud : Ouvrir le panneau d\'analyses');
-    instructions.append('div').text('• Clic prolongé : Afficher la hiérarchie');
-    instructions.append('div').text('• Clic simple : Fixer/libérer un nœud');
-    instructions.append('div').text('• Survol : Afficher les informations');
+    instructions.append('div').text('• Double-click a node to open the analysis panel');
+    instructions.append('div').text('• Click and hold to show the hierarchy');
+    instructions.append('div').text('• Click to pin or unpin a node');
+    instructions.append('div').text('• Hover to see details');
 
     // Appliquer l'état initial de la légende (fermé/ouvert)
     if (this.legendCollapsed) {
       contentContainer.style('display', 'none');
-      toggleButton.text('+').attr('title', 'Ouvrir la légende');
+      toggleButton.text('+').attr('title', 'Open legend');
     }
 
     // Ajouter l'événement de clic sur le bouton toggle
@@ -1049,14 +1049,14 @@ class GraphRenderer {
       const isCurrentlyCollapsed = contentContainer.style('display') === 'none';
       
       if (isCurrentlyCollapsed) {
-        // Ouvrir la légende
+        // Open legend
         contentContainer.style('display', 'block');
-        toggleButton.text('─').attr('title', 'Fermer la légende');
+        toggleButton.text('─').attr('title', 'Close legend');
         this.legendCollapsed = false;
       } else {
-        // Fermer la légende
+        // Close legend
         contentContainer.style('display', 'none');
-        toggleButton.text('+').attr('title', 'Ouvrir la légende');
+        toggleButton.text('+').attr('title', 'Open legend');
         this.legendCollapsed = true;
       }
       
@@ -1150,7 +1150,7 @@ class GraphRenderer {
       // Vérifier que le service hiérarchie est disponible
       if (typeof window.hierarchyService === 'undefined') {
         console.error('HierarchyService non disponible !');
-        this.showHierarchyError(nodeData, 'Service hiérarchie non disponible');
+        this.showHierarchyError(nodeData, 'Hierarchy service unavailable');
         return;
       }
 
@@ -1165,8 +1165,8 @@ class GraphRenderer {
       this.hideHierarchyLoading();
 
       if (!hierarchyData.success) {
-        console.warn(`Pas de hiérarchie trouvée pour: ${nodeData.label}`);
-        this.showHierarchyError(nodeData, 'Aucune hiérarchie trouvée');
+        console.warn(`No hierarchy available trouvée pour: ${nodeData.label}`);
+        this.showHierarchyError(nodeData, 'No hierarchy found');
         return;
       }
 
@@ -1174,7 +1174,7 @@ class GraphRenderer {
       const stats = window.hierarchyService.getHierarchyStats(hierarchyData);
       if (stats.isEmpty) {
         console.log(` Concept sans hiérarchie: ${nodeData.label}`);
-        this.showHierarchyError(nodeData, 'Concept sans hiérarchie parent/enfant');
+        this.showHierarchyError(nodeData, 'This concept has no parent or child concepts');
         return;
       }
 
@@ -1518,7 +1518,7 @@ class GraphRenderer {
       .style('font-size', '10px')
       .style('fill', '#F44336')
       .style('font-weight', 'bold')
-      .text('Pas de hiérarchie');
+      .text('No hierarchy available');
 
     // Supprimer automatiquement après 3 secondes
     setTimeout(() => {
@@ -1600,9 +1600,9 @@ class GraphRenderer {
       .style('opacity', 0);
 
     const relationText = d.type === 'hierarchy_parent' 
-      ? `Parent (niveau ${d.level})` 
-      : `Enfant (niveau ${d.level})`;
-    const tooltipText = `<strong>${formatGraphLabel(d.label)}</strong> <br/>${relationText} de "${this.currentHierarchyConcept}"<br/><em>Hiérarchie ontologique</em>`;
+      ? `Parent (level ${d.level})` 
+      : `Child (level ${d.level})`;
+    const tooltipText = `<strong>${formatGraphLabel(d.label)}</strong> <br/>${relationText} of "${this.currentHierarchyConcept}"<br/><em>Ontology hierarchy</em>`;
 
     tooltip.html(tooltipText)
       .style('left', (event.pageX + 10) + 'px')
@@ -1626,8 +1626,8 @@ class GraphRenderer {
       .style('font-size', '12px')
       .style('opacity', 0);
 
-    const relationText = d.type === 'hierarchy_parent' ? 'Parent de' : 'Enfant de';
-    const tooltipText = `<strong>${formatGraphLabel(d.label)}</strong><br/>${relationText} "${formatGraphLabel(this.currentHierarchyConcept)}"<br/><em>Concept ontologique</em>`;
+    const relationText = d.type === 'hierarchy_parent' ? 'Parent of' : 'Child of';
+    const tooltipText = `<strong>${formatGraphLabel(d.label)}</strong><br/>${relationText} "${formatGraphLabel(this.currentHierarchyConcept)}"<br/><em>Ontology concept</em>`;
 
     tooltip.html(tooltipText)
       .style('left', (event.pageX + 10) + 'px')

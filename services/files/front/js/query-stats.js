@@ -23,7 +23,7 @@ function colorForLabel(label, index) {
     if (key === 'negligible') return QUERY_STATS_COLORS.negligible;
     if (key === 'ns') return QUERY_STATS_COLORS.ns;
     if (key === 'na' || key === 'n.a.') return QUERY_STATS_COLORS.na;
-    if (key.startsWith('non class') || key.startsWith('non renseign')) return QUERY_STATS_COLORS.nonClasse;
+    if (key.startsWith('non class') || key.startsWith('non renseign') || key === 'unclassified' || key === 'not reported') return QUERY_STATS_COLORS.nonClasse;
     return QUERY_STATS_QUALITATIVE[index % QUERY_STATS_QUALITATIVE.length];
 }
 
@@ -40,7 +40,7 @@ function renderQueryStatsDonut(canvasId, counts, total) {
             responsive: true, maintainAspectRatio: false,
             plugins: {
                 legend: { position: 'bottom', labels: { font: { size: 11 } } },
-                tooltip: { callbacks: { label: ctx => ` ${ctx.label} : ${ctx.raw.toLocaleString('fr-FR')} (${total ? Math.round(ctx.raw / total * 100) : 0}%)` } }
+                tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString('en-US')} (${total ? Math.round(ctx.raw / total * 100) : 0}%)` } }
             }
         }
     });
@@ -76,7 +76,7 @@ function computeQueryStats(sparqlData) {
         return v === undefined || v === null ? '' : v;
     }
 
-    kpis.push({ label: 'Résultats', value: total.toLocaleString('fr-FR'), sub: 'lignes dans ce résultat' });
+    kpis.push({ label: 'Results', value: total.toLocaleString('en-US'), sub: 'rows returned by this query' });
 
     // Repartition complete (une categorie par valeur distincte rencontree)
     function distribution(varName, title, emptyLabel) {
@@ -84,7 +84,7 @@ function computeQueryStats(sparqlData) {
         const counts = {};
         bindings.forEach(b => {
             let v = valueOf(b, varName);
-            if (!v || v === 'N.A.') v = emptyLabel || 'Non renseigné';
+            if (!v || v === 'N.A.') v = emptyLabel || 'Not reported';
             counts[v] = (counts[v] || 0) + 1;
         });
         blocks.push({ title, counts, total });
@@ -101,7 +101,7 @@ function computeQueryStats(sparqlData) {
         });
         blocks.push({
             title: label,
-            counts: { [`Avec ${label.toLowerCase()}`]: withCount, [`Sans ${label.toLowerCase()}`]: total - withCount },
+            counts: { [`With ${label.toLowerCase()}`]: withCount, [`Without ${label.toLowerCase()}`]: total - withCount },
             total
         });
         return withCount;
@@ -112,49 +112,49 @@ function computeQueryStats(sparqlData) {
         if (!vars.includes(varName) || total === 0) return;
         const counts = {};
         bindings.forEach(b => {
-            let v = valueOf(b, varName) || 'Non renseigné';
+            let v = valueOf(b, varName) || 'Not reported';
             counts[v] = (counts[v] || 0) + 1;
         });
         const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
         const top = entries.slice(0, limit || 8);
         if (entries.length > top.length) {
             const rest = entries.slice(top.length).reduce((s, [, n]) => s + n, 0);
-            top.push([`Autres (${entries.length - (limit || 8)} catégories)`, rest]);
+            top.push([`Other (${entries.length - (limit || 8)} categories)`, rest]);
         }
         blocks.push({ title, counts: Object.fromEntries(top), total, noSort: true });
     }
 
-    const dirCounts = distribution('relationDirection', 'Direction de la relation');
+    const dirCounts = distribution('relationDirection', 'Direction of the relationship');
     if (dirCounts) {
         const nonNS = total - (dirCounts['NS'] || 0);
-        kpis.push({ label: 'Relations significatives', value: `${Math.round(nonNS / total * 100)}%`, sub: `${nonNS.toLocaleString('fr-FR')} sur ${total.toLocaleString('fr-FR')}`, color: 'green' });
+        kpis.push({ label: 'Significant relationships', value: `${Math.round(nonNS / total * 100)}%`, sub: `${nonNS.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`, color: 'green' });
     }
 
-    const esCounts = distribution('effectSize', 'EffectSize', 'Non classifié');
+    const esCounts = distribution('effectSize', 'Effect size', 'Unclassified');
     if (esCounts) {
-        const classified = total - (esCounts['Non classifié'] || 0);
-        kpis.push({ label: 'Couverture effectSize', value: `${Math.round(classified / total * 100)}%`, sub: `${classified.toLocaleString('fr-FR')} classifiées`, color: 'green' });
+        const classified = total - (esCounts['Unclassified'] || 0);
+        kpis.push({ label: 'Effect size coverage', value: `${Math.round(classified / total * 100)}%`, sub: `${classified.toLocaleString('en-US')} classified`, color: 'green' });
     }
 
-    const medCount = presence('mediator', 'Médiateur');
+    const medCount = presence('mediator', 'Mediator');
     if (medCount !== undefined) {
-        kpis.push({ label: 'Avec médiateur', value: `${Math.round(medCount / total * 100)}%`, sub: `${medCount.toLocaleString('fr-FR')} analyses` });
+        kpis.push({ label: 'With mediator', value: `${Math.round(medCount / total * 100)}%`, sub: `${medCount.toLocaleString('en-US')} analyses` });
     }
 
-    const modCount = presence('moderator', 'Modérateur');
+    const modCount = presence('moderator', 'Moderator');
     if (modCount !== undefined) {
-        kpis.push({ label: 'Avec modérateur', value: `${Math.round(modCount / total * 100)}%`, sub: `${modCount.toLocaleString('fr-FR')} analyses` });
+        kpis.push({ label: 'With moderator', value: `${Math.round(modCount / total * 100)}%`, sub: `${modCount.toLocaleString('en-US')} analyses` });
     }
 
-    topValues('categoryVI', 'Top catégories VI');
-    topValues('categoryVD', 'Top catégories VD');
+    topValues('categoryVI', 'Top independent variable categories');
+    topValues('categoryVD', 'Top dependent variable categories');
 
     return { total, kpis, blocks };
 }
 
 function renderQueryStatsHTML(stats) {
     if (!stats || !stats.total) {
-        return '<p style="color:#888">Aucune donnée à analyser.</p>';
+        return '<p style="color:#888">No data to analyze.</p>';
     }
 
     let html = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:20px;">`;
@@ -169,7 +169,7 @@ function renderQueryStatsHTML(stats) {
     html += `</div>`;
 
     if (!stats.blocks.length) {
-        html += `<p style="color:#888">Aucune des colonnes de ce résultat (relationDirection, effectSize, categoryVI, categoryVD, mediator, moderator) ne permet de calculer plus de détail.</p>`;
+        html += `<p style="color:#888">These results do not contain the columns needed to calculate additional statistics.</p>`;
         return html;
     }
 
@@ -191,15 +191,15 @@ function renderQueryStatsHTML(stats) {
 
         html += `<table style="width:100%; border-collapse:collapse; margin-bottom:8px;">
             <thead><tr>
-                <th style="text-align:left; border-bottom:2px solid #1a3a5c; padding:6px;">Valeur</th>
-                <th style="text-align:right; border-bottom:2px solid #1a3a5c; padding:6px;">Nb</th>
+                <th style="text-align:left; border-bottom:2px solid #1a3a5c; padding:6px;">Value</th>
+                <th style="text-align:right; border-bottom:2px solid #1a3a5c; padding:6px;">Count</th>
                 <th style="text-align:right; border-bottom:2px solid #1a3a5c; padding:6px;">%</th>
             </tr></thead><tbody>`;
         entries.forEach(([label, n]) => {
             const pct = block.total ? Math.round(n / block.total * 100) : 0;
             html += `<tr>
                 <td style="padding:6px; border-bottom:1px solid #e5e9ef;">${label}</td>
-                <td style="text-align:right; padding:6px; border-bottom:1px solid #e5e9ef;">${n.toLocaleString('fr-FR')}</td>
+                <td style="text-align:right; padding:6px; border-bottom:1px solid #e5e9ef;">${n.toLocaleString('en-US')}</td>
                 <td style="text-align:right; padding:6px; border-bottom:1px solid #e5e9ef;">${pct}%</td>
             </tr>`;
         });

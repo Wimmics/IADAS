@@ -7,7 +7,7 @@ class AutocompleteComponent {
             minChars: 1,
             maxSuggestions: 10,
             delay: 300,
-            placeholder: "Tapez pour rechercher ou saisir une nouvelle valeur...",
+            placeholder: "Type to search or enter a new value…",
             allowFreeInput: true,
             ...options
         };
@@ -61,7 +61,7 @@ class AutocompleteComponent {
         // Indicateur de chargement
         this.loadingIndicator = document.createElement('div');
         this.loadingIndicator.className = 'autocomplete-loading';
-        this.loadingIndicator.innerHTML = '⏳ Chargement...';
+        this.loadingIndicator.innerHTML = '⏳ Loading…';
         this.container.appendChild(this.loadingIndicator);
     }
     
@@ -226,7 +226,7 @@ class AutocompleteComponent {
         if (this.options.allowFreeInput && this.input.value.trim()) {
             const freeInputElement = document.createElement('div');
             freeInputElement.className = 'autocomplete-suggestion autocomplete-free-input';
-            freeInputElement.innerHTML = `✏️ Saisir "${this.input.value.trim()}" comme nouvelle valeur`;
+            freeInputElement.innerHTML = `✏️ Use "${this.input.value.trim()}" as a new value`;
             freeInputElement.addEventListener('click', () => {
                 this.hideSuggestions();
             });

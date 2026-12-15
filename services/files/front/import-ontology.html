@@ -1,52 +1,52 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Reconstruire Ontologie - IA-CAD</title>
+    <title>Rebuild the Ontology — IA-CAD</title>
     <link rel="stylesheet" href="./import-ontology/import-ontology.css">
 </head>
 <body>
     <header>
-        <h1>Reconstruction complète de l'ontologie</h1>
+        <h1>Full Ontology Rebuild</h1>
         <div class="logo-container">
-            <img src="./assets/logo_IA-CAD-No-Background.png" alt="Logo IA-CAD" class="logo">
-            <span class="logo-subtitle">IA-CAD : Utilisation de l'Intelligence Artificielle pour mieux Détecter et prévenir les attitudes et comportements alimentaires défavorables à la santé en Sport</span>
+            <img src="./assets/logo_IA-CAD-No-Background.png" alt="IA-CAD logo" class="logo">
+            <span class="logo-subtitle">IA-CAD: Using artificial intelligence to better detect and prevent unhealthy eating attitudes and behaviors in sport</span>
         </div>
-        <button id="backToUpdate" onclick="window.location.href = './update-page.html'">Retour</button>
+        <button id="backToUpdate" onclick="window.location.href = './update-page.html'">Back</button>
     </header>
 
     <main class="import-container">
         <section class="instructions">
-            <h2>⚠️ Reconstruction complète de l'ontologie</h2>
+            <h2>⚠️ Full ontology rebuild</h2>
             <div class="warning-box">
-                <h3>🚨 ATTENTION</h3>
-                <p>Cette opération va <strong>complètement remplacer</strong> l'ontologie existante dans Fuseki.</p>
-                <p>Toutes les données actuelles seront <strong>supprimées définitivement</strong>.</p>
+                <h3>🚨 WARNING</h3>
+                <p>This operation will <strong>completely replace</strong> the existing ontology in Fuseki.</p>
+                <p>All current data will be <strong>permanently deleted</strong>.</p>
             </div>
-            
+
             <div class="process-info">
-                <h3>🔄 Processus automatisé</h3>
+                <h3>🔄 Rebuild process</h3>
                 <ol>
-                    <li>Upload des 3 fichiers CSV requis</li>
-                    <li>Exécution de la pipeline de traitement</li>
-                    <li>Génération de nouveaux fichiers TTL</li>
-                    <li>Suppression de l'ancien dataset Fuseki</li>
-                    <li>Import des nouvelles données ontologiques</li>
+                    <li>Upload the three required CSV files</li>
+                    <li>Run the data processing pipeline</li>
+                    <li>Generate new Turtle (TTL) files</li>
+                    <li>Delete the existing Fuseki dataset</li>
+                    <li>Import the new ontology data</li>
                 </ol>
             </div>
         </section>
 
         <section class="upload-section">
-            <h2>📁 Upload des fichiers CSV</h2>
-            
+            <h2>📁 Upload CSV files</h2>
+
             <div class="upload-grid">
                 <div class="upload-zone" id="sportUpload">
                     <div class="upload-content">
                         <div class="upload-icon">📊</div>
                         <h3>Sport-Hierarchy.csv</h3>
-                        <p>Hiérarchie des sports</p>
+                        <p>Sport hierarchy</p>
                         <input type="file" id="sportFile" accept=".csv" hidden>
-                        <div class="upload-status">Cliquez pour sélectionner</div>
+                        <div class="upload-status">Click to select a file</div>
                     </div>
                 </div>
 
@@ -54,9 +54,9 @@
                     <div class="upload-content">
                         <div class="upload-icon">🗂️</div>
                         <h3>Class-Hierarchy-V1.csv</h3>
-                        <p>Hiérarchie des variables</p>
+                        <p>Variable hierarchy</p>
                         <input type="file" id="classFile" accept=".csv" hidden>
-                        <div class="upload-status">Cliquez pour sélectionner</div>
+                        <div class="upload-status">Click to select a file</div>
                     </div>
                 </div>
 
@@ -64,55 +64,56 @@
                     <div class="upload-content">
                         <div class="upload-icon">📋</div>
                         <h3>IA-CAD-Data.csv</h3>
-                        <p>Données principales</p>
+                        <p>Main dataset</p>
                         <input type="file" id="dataFile" accept=".csv" hidden>
-                        <div class="upload-status">Cliquez pour sélectionner</div>
+                        <div class="upload-status">Click to select a file</div>
                     </div>
                 </div>
             </div>
 
             <div class="action-controls">
                 <button id="rebuildBtn" class="validate-btn" disabled>
-                    Valider les données
+                    Validate data
                 </button>
                 <button id="cancelBtn" class="cancel-btn">
-                    ❌ Annuler
+                    ❌ Cancel
                 </button>
             </div>
         </section>
 
         <section class="validation-section" id="validationSection" style="display: none;">
-            <h2>Rapport de validation des données</h2>
+            <h2>Data validation report</h2>
             <div id="validationContent"></div>
+
             <div class="action-controls" id="validationControls">
                 <button id="confirmRebuildBtn" class="rebuild-btn">
-                    🚀 Confirmer et reconstruire
+                    🚀 Confirm and rebuild
                 </button>
                 <button id="backToUploadBtn" class="cancel-btn">
-                    Modifier les fichiers
+                    Change files
                 </button>
             </div>
         </section>
 
         <section class="progress-section" id="progressSection" style="display: none;">
-            <h2>🔄 Progression de la reconstruction</h2>
-            
+            <h2>🔄 Rebuild progress</h2>
+
             <div class="progress-bar">
                 <div class="progress-fill" id="progressFill"></div>
                 <div class="progress-text" id="progressText">0%</div>
             </div>
 
             <div class="console-output" id="consoleOutput">
-                <div class="console-header">📋 Console d'exécution</div>
+                <div class="console-header">📋 Rebuild log</div>
                 <div class="console-content" id="consoleContent">
-                    En attente...
+                    Waiting…
                 </div>
             </div>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2025 – IA-CAD. Tous droits réservés.</p>
+        <p>&copy; 2025 – IA-CAD. All rights reserved.</p>
     </footer>
 
     <script src="./js/api-config.js"></script>
