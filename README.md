@@ -1,254 +1,85 @@
-# IA-CAD - Guide utilisateur
+# IA-CAD — Guide d’installation et d’utilisation
 
 <img src="services/files/front/assets/logo_IA-CAD-No-Background.png" alt="Logo IA-CAD" width="220">
 
-**Auteures :** Fatima Zahra Amara, Imane Amraoui  
-**Public :** Toutes personnes souhaitant utiliser l'interface du projet IA-  
+**Auteures** — Fatima Zahra Amara et Imane Amraoui.
 
-## 🚀 Installation et déploiement
+IA-CAD permet d’explorer **ATHENA**, une ontologie consacrée aux attitudes et comportements alimentaires défavorables à la santé (*unhealthy eating attitudes and behaviors*, UEAB) dans le sport et aux facteurs psychosociaux et socioculturels qui leur sont associés. L’interface, en anglais, s’adresse aux équipes de recherche, aux professionnels de santé et aux entraîneurs.
 
-### Version locale avec Docker
+## Démarrer en local
 
-**Prérequis :**
-- Docker et Docker Compose installés ([Guide d'installation Docker](https://docs.docker.com/get-docker/))
-- Ports 8000, 8002, 8003, 8005, 3030 disponibles
-
-> 💡 **Pas Docker ?** Si vous n'avez pas Docker installé, consultez la section "Installation alternative" plus bas.
-
-**Étapes d'installation :**
-
-### Option 1 : Avec Git (recommandée)
-1. Cloner le projet :
-   ```bash
-   git clone https://github.com/Wimmics/IADAS.git
-   cd IADAS
-   ```
-
-2. Lancer l'application :
-   ```bash
-   docker-compose up -d
-   ```
-
-### Option 2 : Sans Git (téléchargement direct)
-1. **Télécharger le projet :**
-   - Aller sur la page GitHub du projet : https://github.com/Wimmics/IADAS
-   - Cliquer sur le bouton vert **"Code"** 
-   - Sélectionner **"Download ZIP"**
-   - Extraire le fichier ZIP dans le dossier de votre choix
-
-2. **Lancer l'application :**
-   ```bash
-   # Naviguer dans le dossier extrait
-   cd IADAS-main  # (ou nom du dossier extrait)
-   
-   # Lancer les services
-   docker-compose up -d
-   ```
-
-3. Accéder à l'interface :
-   - Application principale : http://localhost:8000
-   - Base de données Fuseki : http://localhost:3030
-
-**Services déployés :**
-- Frontend : Interface utilisateur (port 8002)
-- Gateway : Serveur proxy et authentification (port 8000)  
-- SPARQL Generator : Génération de requêtes (port 8003)
-- Database Service : Reconstruction de l'ontologie et statistiques (port 8005)
-- Fuseki : Base de données RDF (port 3030)
-
-#### Lancer une deuxième copie en local
-
-Si une autre copie de l’application utilise déjà le port 8000, utilisez la configuration `compose.local.yml`. Avant le lancement, définissez `JWT_SECRET` et `ADMIN_PASSWORD_HASH` dans votre terminal. `ADMIN_PASSWORD_HASH` doit contenir l’empreinte SHA-256 du mot de passe administrateur.
+1. Ouvrez Docker Desktop et vérifiez que le port **8000** est disponible.
+2. Clonez le dépôt, ou téléchargez son archive ZIP et ouvrez un terminal à la racine du dossier extrait. [Dépôt IADAS](https://github.com/Wimmics/IADAS)
+3. Définissez `JWT_SECRET` et `ADMIN_PASSWORD_HASH` dans le terminal. `ADMIN_PASSWORD_HASH` contient l’empreinte SHA‑256 du mot de passe administrateur, en hexadécimal. Si vous redémarrez une installation existante, réutilisez sa configuration.
+4. Démarrez les services depuis la racine du dépôt.
 
 ```powershell
 docker compose -p iadas-local -f docker-compose.yml -f compose.local.yml up -d --build
 ```
 
-Ouvrez l’interface sur http://localhost:18000. Fuseki est accessible sur http://localhost:13030.
+Ouvrez [IA-CAD sur le port 8000](http://127.0.0.1:8000/). Si le port est occupé, identifiez le service qui l’utilise avant de le libérer, ou choisissez un autre port hôte dans la section `gateway` de `compose.local.yml`.
 
-### Déploiement en production (serveur i3S)
+### Connexion à Fuseki
 
-Le `docker-compose.yml` à la racine sert à l'installation locale : il construit les images à partir du code. La version en ligne (http://iadas.i3s.unice.fr/iadas/index.html) utilise une configuration différente, décrite dans [deploy/README.md](deploy/README.md).
+Dans cette configuration du projet, **SPARQL Generator** et les **statistiques générales** interrogent le jeu de données `ds_up` à l’adresse `http://host.docker.internal:3030/ds_up/sparql`, depuis les conteneurs. Le jeu `ds_up` doit être chargé et accessible à cette adresse pour que ces fonctions aboutissent.
 
-### Installation alternative (sans Docker)
+Le port **13030** déclaré dans `compose.local.yml` publie le conteneur Fuseki local. Cette publication, à elle seule, ne fournit pas le jeu `ds_up` sur le port **3030** attendu par les deux services.
 
-> ⚠️ **Plus complexe** - Cette méthode nécessite des connaissances techniques
+| Service | Port hôte dans la configuration locale |
+| --- | ---: |
+| Passerelle et interface IA-CAD | 8000 |
+| Frontend | 18002 |
+| SPARQL Generator | 18003 |
+| Fuseki local | 13030 |
+| Database Service | 18005 |
 
-**Prérequis :**
-- Node.js (version 16 ou supérieure)
-- Java 11 ou supérieure (pour Fuseki)
+Les instructions du serveur i3S figurent dans la [documentation de déploiement](deploy/README.md).
 
-**Étapes :**
-1. **Télécharger le projet** (même méthode que l'Option 2 ci-dessus)
+## Explorer l’ontologie
 
-2. **Installer Apache Jena Fuseki** :
-   - Télécharger depuis : https://jena.apache.org/download/
-   - Extraire et configurer avec les fichiers du dossier `fuseki/`
+### Custom Query
 
-3. **Installer les dépendances pour chaque service** :
-   ```bash
-   # Service frontend
-   cd services/files
-   npm install
-   node index.js
-   
-   # Service gateway (nouveau terminal)
-   cd services/gateway  
-   npm install
-   node index.js
-   
-   # Service SPARQL Generator (nouveau terminal)
-   cd services/SPARQL-Generator
-   npm install
-   node index.js
-   ```
+Depuis l’accueil, ouvrez **Custom Query**. Sélectionnez les critères qui correspondent à votre recherche, puis cliquez sur **Search**. Vous pouvez combiner un UEAB ou un facteur, le type de relation et des caractéristiques de la population étudiée comme le sexe, l’âge ou le sport.
 
-4. **Démarrer Fuseki** avec la configuration du projet
+Par exemple, choisissez un UEAB et la valeur **Female** pour rechercher les analyses qui correspondent à ces deux critères. Une requête personnalisée sans filtre spécifique peut être limitée à **1 500 lignes**.
 
-> 📝 **Recommandation** : L'installation Docker est plus simple et évite les problèmes de dépendances.  
+### Guided Query
 
-## 🎯 Scénarios d'utilisation
+Ouvrez **Guided Query**, choisissez une catégorie, sélectionnez une question et cliquez sur **Search**.
 
-Après avoir lu ce document, je vous invite à suivre les scénarios ci-dessous :
+| Catégorie | Usage |
+| --- | --- |
+| **Scoping Competency Questions** | Explorer le périmètre d’ATHENA, dont les UEAB, les facteurs, les instruments de mesure, les articles, les sports et les populations étudiées. |
+| **Validation Competency Questions** | Compter les occurrences dans ATHENA. Comparez ensuite les chiffres à votre fichier source. |
+| **Relationship Competency Questions** | Rechercher des analyses associées à des UEAB ou à des facteurs. L’onglet contient deux questions principales et quatre exemples avec des critères prédéfinis. |
 
-## 📋 Navigation simple et présentation globale du site
+### Lire et exporter les résultats
 
-En arrivant sur la page d'accueil, vous avez accès à :
+| Vue | Contenu |
+| --- | --- |
+| **Table** | Affiche les lignes renvoyées. Lorsqu’un identifiant d’analyse apparaît comme lien, cliquez dessus pour ouvrir le détail de l’analyse. |
+| **Graph** | Visualise les liens entre facteurs et UEAB lorsque les résultats contiennent les deux. Dans un graphe compatible, double-cliquez sur un nœud pour ouvrir les analyses associées. |
+| **SPARQL** | Affiche la requête exécutée et les résultats JSON. |
+| **Statistics** | Calcule des indicateurs à partir des lignes renvoyées par la recherche en cours. Les tableaux disponibles dépendent des colonnes du résultat. |
 
-### 1. 🎨 **Interaction personnalisable**
-Vous permet de naviguer vers la page où vous pouvez composer vos propres requêtes SPARQL selon :
-- Les variables indépendantes (VI) / variables dépendantes (VD)
-- Le résultat de relation
-- L'âge, le sexe
-- Et autres critères personnalisés
+Le message **No results found** indique qu’aucune ligne ne correspond à la recherche. Dans **Guided Query**, une liste ou un comptage peut s’afficher dans **Table** même si la question ne permet pas de tracer un graphe de relations.
 
-### 2. 📋 **Interaction guidée**
-Vous permet de naviguer vers la page avec des requêtes SPARQL déjà prêtes pour répondre aux questions de compétences.
+Selon la vue, **Export to Excel** et **Download CSV** permettent d’exporter les résultats. **Export PNG** permet d’enregistrer le graphique lorsqu’il est disponible.
 
-**Exemple de question :**
-"Quels sont les ACADS dont le résultat de relation est ambigu ?"
+## Consulter les statistiques générales
 
-### 3. 🔧 **Mise à jour de l'ontologie**
-Destiné à l'équipe de recherche et permet de modifier/ajouter/supprimer des analyses, ou de reconstruire l'ontologie à partir de nouveaux fichiers CSV. Un mot de passe est néanmoins requis. Si vous ne faites pas partie de l'équipe, vous pouvez trouver le contact dans la page contact.
+Sur l’accueil, cliquez sur **View statistics**, puis sur **Calculate statistics**. Le tableau de bord présente des indicateurs sur le jeu de données, dont le nombre d’analyses, les tailles d’effet renseignées, les analyses complexes et les contrôles de qualité. Les graphiques de taille d’effet dépendent de la présence des valeurs classées dans Fuseki.
 
-### 4. 📊 **Statistiques**
-Présente des statistiques globales calculées sur l'ensemble de la base de données (nombre d'analyses, répartition effectSize, doublons, hiérarchies...).
+## Administrer l’ontologie
 
-### 5. 📞 **Contact**
-Permet d'accéder aux informations de contact de l'équipe de recherche.
+Depuis l’accueil, cliquez sur **Update the ontology** et saisissez le mot de passe administrateur. Les opérations disponibles sont les suivantes.
 
-### 6. 📚 **En savoir plus**
-Contient les nouveautés et des informations complémentaires à savoir du projet IA-CAD. 
- 
- 
- 
----
+- **Add an analysis** permet de saisir une nouvelle analyse. Utilisez **Preview** pour la relire avant l’enregistrement.
+- **Edit an analysis** permet de rechercher une analyse par son identifiant, de modifier ses champs ou de la supprimer après confirmation.
+- **Rebuild the ontology** permet de sélectionner les trois CSV sources et de produire un rapport avec **Validate data**. **Confirm and rebuild** remplace les données de l’ontologie dans Fuseki. Vérifiez le rapport et conservez une sauvegarde avant de confirmer.
 
-## 🔍 Page d'interaction personnalisable
+## Informations et assistance
 
-Sur cette page, vous avez deux sections principales :
-- **Le desk (encadré en vert)** : Zone de paramètres et filtres
-- **Le résultat (encadré en rouge)** : Zone d'affichage des résultats
-
-### Interface de paramétrage
-Le desk contient les inputs qui vous permettent de concevoir vos requêtes SPARQL :
-
-- **Section Variables Indépendantes (VI)** : Permet de sélectionner les causes/facteurs d'entrée
-- **Section Variables Dépendantes (VD)** : Permet de sélectionner les effets/résultats
-- **Section Critères démographiques** : Filtres par âge, sexe, population
-- **Section Résultats de relation** : Type de corrélation (positive, négative, ambiguë, etc.)
-
-**Exemple d'utilisation :**
-Si vous sélectionnez "Femme" + "Dépression", la requête retournera toutes les analyses concernant la dépression chez les femmes.  
- 
-### 📊 Modes de visualisation des résultats
-
-Pour les résultats, vous avez 3 boutons de visualisation :
-
-#### 1. 📋 **En tableau**
-- Affichage structuré sous forme de tableau
-- En cliquant sur le lien d'ID analyse, un panneau s'ouvre avec l'analyse en question
-- Il vous suffit de cliquer dessus pour avoir toutes les informations de cette analyse
-
-#### 2. 🔗 **En graphe**
-- **Double-clic sur un nœud** : Permet d'ouvrir un panneau avec toutes les analyses liées à ce nœud
-- Les analyses récupérées peuvent être exportées en PDF avec leurs références APA  
-- Si vous cliquez sur une analyse, vous avez toutes les informations de cette analyse qui s'affichent
-- **Clic droit prolongé sur un nœud** : Permet d'afficher la hiérarchie de la variable sélectionnée
-
-#### 3. 💾 **En SPARQL**
-- Permet de voir la requête générée que vous pouvez utiliser dans un autre serveur
-- Compatible avec GraphDB, Protégé et autres outils SPARQL  
- 
-### 📤 Options d'export supplémentaires
-
-Vous avez 3 autres boutons d'export :
-
-| 📁 Format | 📝 Description |
-|-----------|----------------|
-| **Export PNG** | Récupère une photo/capture du résultat visuel |
-| **Export Excel** | Exporte le résultat dans un fichier Excel pour analyse |
-| **Export Turtle** | Récupère la partie de l'ontologie utilisable dans un autre outil |  
-
----
-
-## 🎓 Page de compétences (Interaction guidée)
-
-### Interface accordéon
-En arrivant, vous avez un desk accordéon qui vous permet de :
-- Composer la question que vous souhaitez
-- Sélectionner le début et la suite de la question via des menus déroulants
-- Construire des requêtes guidées sans connaître SPARQL
-
-### Résultats
-Le résultat est identique à celui de la page personnalisable :
-- Même options de visualisation (tableau, graphe, SPARQL)
-- Mêmes fonctionnalités d'export (PNG, Excel, Turtle)
-- Même interactivité sur les graphiques  
- 
-
----
-
-## 🔧 Page de modification (Administration)
-
-> ⚠️ **Accès restreint** - Cette page nécessite un mot de passe administrateur
-
-### Fonctionnalités disponibles
-
-#### 🖊️ **Bouton Modifier**
-- Permet d'éditer les analyses existantes dans l'ontologie
-- Modification des métadonnées, relations, et propriétés
-- Sauvegarde automatique dans la base de données Fuseki
-
-#### ➕ **Bouton Ajouter/Supprimer**
-- **Ajouter** : Intégration de nouvelles analyses à l'ontologie
-- **Supprimer** : Retrait d'analyses obsolètes ou erronées
-- Gestion des références bibliographiques et métadonnées
-
-### Sécurité
-- Authentification obligatoire pour accéder aux fonctions d'administration
-- Historique des modifications conservé
-- Sauvegarde automatique des données
-
----
-
-## 📞 Support et assistance
-
-- **Contact équipe** : Utilisez le bouton "Contact" de l'application
-- **Documentation** : Consultez "En savoir plus" pour les détails techniques
-- **Problèmes techniques** : L'équipe de recherche fournit le support
-
----
-
-*Guide utilisateur IA-CAD - Version mise à jour*
- 
-
- 
-
- 
-
- 
-
- 
-
- 
+- **Learn more** présente le projet, les publics concernés et les partenaires de recherche.
+- **Contact** présente les membres de l’équipe de recherche.
+- En cas d’erreur locale, vérifiez l’état des services avec `docker compose -p iadas-local -f docker-compose.yml -f compose.local.yml ps`. La commande doit être exécutée dans le terminal où les variables de configuration sont définies.
