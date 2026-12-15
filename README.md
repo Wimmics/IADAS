@@ -2,8 +2,8 @@
 
 <img src="services/files/front/assets/logo_IA-CAD-No-Background.png" alt="IA-CAD logo" width="220">
 
-**Authors** — Fatima Zahra Amara and Imane Amraoui  
-**Audience** — Anyone who wants to use the IA-CAD project interface.
+**Authors** : Fatima Zahra Amara and Imane Amraoui  
+**Audience** : Anyone who wants to use the IA-CAD project interface.
 
 ## Installation and deployment
 
