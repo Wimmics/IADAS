@@ -1,244 +1,158 @@
-# IA-CAD - Guide utilisateur
+# IA-CAD User Guide
 
-<img src="services/files/front/assets/logo_IA-CAD-No-Background.png" alt="Logo IA-CAD" width="220">
+<img src="services/files/front/assets/logo_IA-CAD-No-Background.png" alt="IA-CAD logo" width="220">
 
-**Auteures :** Fatima Zahra Amara, Imane Amraoui  
-**Public :** Toutes personnes souhaitant utiliser l'interface du projet IA-  
+**Authors** — Fatima Zahra Amara and Imane Amraoui  
+**Audience** — Anyone who wants to use the IA-CAD project interface.
 
-## 🚀 Installation et déploiement
+## Installation and deployment
 
-### Version locale avec Docker
+### Local installation with Docker
 
-**Prérequis :**
-- Docker et Docker Compose installés ([Guide d'installation Docker](https://docs.docker.com/get-docker/))
-- Ports 8000, 8002, 8003, 8005, 3030 disponibles
+**Prerequisites**
 
-> 💡 **Pas Docker ?** Si vous n'avez pas Docker installé, consultez la section "Installation alternative" plus bas.
+- Docker and Docker Compose. [Docker installation guide](https://docs.docker.com/get-docker/)
+- Ports 8000, 8002, 8003, 8005, and 3030 must be available.
 
-**Étapes d'installation :**
+See [Alternative installation](#alternative-installation-without-docker) if Docker is unavailable.
 
-### Option 1 : Avec Git (recommandée)
-1. Cloner le projet :
+#### Option 1 — With Git
+
+1. Clone the repository.
+
    ```bash
    git clone https://github.com/Wimmics/IADAS.git
    cd IADAS
    ```
 
-2. Lancer l'application :
+2. Start the application.
+
    ```bash
    docker-compose up -d
    ```
 
-### Option 2 : Sans Git (téléchargement direct)
-1. **Télécharger le projet :**
-   - Aller sur la page GitHub du projet : https://github.com/Wimmics/IADAS
-   - Cliquer sur le bouton vert **"Code"** 
-   - Sélectionner **"Download ZIP"**
-   - Extraire le fichier ZIP dans le dossier de votre choix
+#### Option 2 — Direct download
 
-2. **Lancer l'application :**
+1. Open the [IADAS repository](https://github.com/Wimmics/IADAS), choose **Code → Download ZIP**, and extract the archive.
+2. Open a terminal in the extracted folder and start the services.
+
    ```bash
-   # Naviguer dans le dossier extrait
-   cd IADAS-main  # (ou nom du dossier extrait)
-   
-   # Lancer les services
+   cd IADAS-main  # Use the actual name of the extracted folder.
    docker-compose up -d
    ```
 
-3. Accéder à l'interface :
-   - Application principale : http://localhost:8000
-   - Base de données Fuseki : http://localhost:3030
+Once the services are running, open the [IA-CAD application](http://localhost:8000) or the [Fuseki interface](http://localhost:3030).
 
-**Services déployés :**
-- Frontend : Interface utilisateur (port 8002)
-- Gateway : Serveur proxy et authentification (port 8000)  
-- SPARQL Generator : Génération de requêtes (port 8003)
-- Database Service : Reconstruction de l'ontologie et statistiques (port 8005)
-- Fuseki : Base de données RDF (port 3030)
+| Service | Role | Port |
+| --- | --- | ---: |
+| Frontend | User interface | 8002 |
+| Gateway | Request routing and authentication | 8000 |
+| SPARQL Generator | Query generation | 8003 |
+| Database Service | Ontology rebuilding and statistics | 8005 |
+| Fuseki | RDF database | 3030 |
 
-### Déploiement en production (serveur i3S)
+### Production deployment on the i3S server
 
-Le `docker-compose.yml` à la racine sert à l'installation locale : il construit les images à partir du code. La version en ligne (http://iadas.i3s.unice.fr/iadas/index.html) utilise une configuration différente, décrite dans [deploy/README.md](deploy/README.md).
+The root `docker-compose.yml` builds images from source for local use. The [online IA-CAD instance](http://iadas.i3s.unice.fr/iadas/index.html) uses the configuration described in the [deployment guide](deploy/README.md).
 
-### Installation alternative (sans Docker)
+### Alternative installation without Docker
 
-> ⚠️ **Plus complexe** - Cette méthode nécessite des connaissances techniques
+This option requires manually configuring the services.
 
-**Prérequis :**
-- Node.js (version 16 ou supérieure)
-- Java 11 ou supérieure (pour Fuseki)
+**Prerequisites**
 
-**Étapes :**
-1. **Télécharger le projet** (même méthode que l'Option 2 ci-dessus)
+- Node.js 16 or later.
+- Java 11 or later for Fuseki.
 
-2. **Installer Apache Jena Fuseki** :
-   - Télécharger depuis : https://jena.apache.org/download/
-   - Extraire et configurer avec les fichiers du dossier `fuseki/`
+1. Download the project as described in Option 2.
+2. Download [Apache Jena Fuseki](https://jena.apache.org/download/), extract it, and configure it with the files in the project's `fuseki/` directory.
+3. From the project root, open a separate terminal for each service.
 
-3. **Installer les dépendances pour chaque service** :
+   **Frontend**
+
    ```bash
-   # Service frontend
    cd services/files
    npm install
    node index.js
-   
-   # Service gateway (nouveau terminal)
-   cd services/gateway  
+   ```
+
+   **Gateway**
+
+   ```bash
+   cd services/gateway
    npm install
    node index.js
-   
-   # Service SPARQL Generator (nouveau terminal)
+   ```
+
+   **SPARQL Generator**
+
+   ```bash
    cd services/SPARQL-Generator
    npm install
    node index.js
    ```
 
-4. **Démarrer Fuseki** avec la configuration du projet
+4. Start Fuseki with the project configuration.
 
-> 📝 **Recommandation** : L'installation Docker est plus simple et évite les problèmes de dépendances.  
+Docker is the simpler installation option because it manages the service dependencies.
 
-## 🎯 Scénarios d'utilisation
+## Using the application
 
-Après avoir lu ce document, je vous invite à suivre les scénarios ci-dessous :
+### Home page
 
-## 📋 Navigation simple et présentation globale du site
+| Menu item | Purpose |
+| --- | --- |
+| **Custom Query** | Build a SPARQL query using independent and dependent variables, relationship outcomes, age, sex, and other criteria. |
+| **Guided Query** | Run predefined SPARQL queries that answer competency questions. For example, “Which disordered eating attitudes and behaviors have an ambiguous relationship outcome?” |
+| **Update the ontology** | Add, edit, or delete analyses, or rebuild the ontology from new CSV files. An administrator password is required. |
+| **View statistics** | See database-wide statistics, including analysis counts, effect size distributions, duplicate checks, and hierarchy information. |
+| **Contact** | Find contact information for the research team. |
+| **Learn more** | Find project updates and background information about IA-CAD. |
 
-En arrivant sur la page d'accueil, vous avez accès à :
+## Custom Query
 
-### 1. 🎨 **Interaction personnalisable**
-Vous permet de naviguer vers la page où vous pouvez composer vos propres requêtes SPARQL selon :
-- Les variables indépendantes (VI) / variables dépendantes (VD)
-- Le résultat de relation
-- L'âge, le sexe
-- Et autres critères personnalisés
+The page has two main areas. The **query panel** contains the search filters, and the **results area** displays the query results.
 
-### 2. 📋 **Interaction guidée**
-Vous permet de naviguer vers la page avec des requêtes SPARQL déjà prêtes pour répondre aux questions de compétences.
+### Query filters
 
-**Exemple de question :**
-"Quels sont les ACADS dont le résultat de relation est ambigu ?"
+- **Independent variables (IVs)** — Select the factors to investigate.
+- **Dependent variables (DVs)** — Select the outcomes to investigate.
+- **Demographic criteria** — Filter by age, sex, or population.
+- **Relationship outcomes** — Filter by relationship type, such as positive, negative, or ambiguous.
 
-### 3. 🔧 **Mise à jour de l'ontologie**
-Destiné à l'équipe de recherche et permet de modifier/ajouter/supprimer des analyses, ou de reconstruire l'ontologie à partir de nouveaux fichiers CSV. Un mot de passe est néanmoins requis. Si vous ne faites pas partie de l'équipe, vous pouvez trouver le contact dans la page contact.
+For example, select **Female** and **Depression** to find analyses involving depression in female study populations.
 
-### 4. 📊 **Statistiques**
-Présente des statistiques globales calculées sur l'ensemble de la base de données (nombre d'analyses, répartition effectSize, doublons, hiérarchies...).
+### Result views
 
-### 5. 📞 **Contact**
-Permet d'accéder aux informations de contact de l'équipe de recherche.
+- **Table** — View results as rows and columns. Click a linked analysis ID to open the corresponding analysis details.
+- **Graph** — Double-click a node to open the analyses linked to it. Select an analysis to view its details. Available analyses can be exported to PDF with their APA references. Right-click and hold a node to view the hierarchy of the selected variable.
+- **SPARQL** — View the generated query. You can run it on a compatible SPARQL server or tool, such as GraphDB or Protégé.
 
-### 6. 📚 **En savoir plus**
-Contient les nouveautés et des informations complémentaires à savoir du projet IA-CAD. 
- 
- 
- 
----
+### Export options
 
-## 🔍 Page d'interaction personnalisable
+| Format | Purpose |
+| --- | --- |
+| **Export PNG** | Save an image of the graph. |
+| **Export to Excel** | Save results in an Excel workbook for further analysis. |
+| **Export Turtle** | Export the relevant part of the ontology for use in another tool. |
 
-Sur cette page, vous avez deux sections principales :
-- **Le desk (encadré en vert)** : Zone de paramètres et filtres
-- **Le résultat (encadré en rouge)** : Zone d'affichage des résultats
+## Guided Query
 
-### Interface de paramétrage
-Le desk contient les inputs qui vous permettent de concevoir vos requêtes SPARQL :
+Use the expandable sections and drop-down menus to build a guided question. The application generates the corresponding SPARQL query.
 
-- **Section Variables Indépendantes (VI)** : Permet de sélectionner les causes/facteurs d'entrée
-- **Section Variables Dépendantes (VD)** : Permet de sélectionner les effets/résultats
-- **Section Critères démographiques** : Filtres par âge, sexe, population
-- **Section Résultats de relation** : Type de corrélation (positive, négative, ambiguë, etc.)
+The results area offers the same table, graph, and SPARQL views as Custom Query, along with PNG, Excel, and Turtle exports and the same graph interactions.
 
-**Exemple d'utilisation :**
-Si vous sélectionnez "Femme" + "Dépression", la requête retournera toutes les analyses concernant la dépression chez les femmes.  
- 
-### 📊 Modes de visualisation des résultats
+## Ontology administration
 
-Pour les résultats, vous avez 3 boutons de visualisation :
+An administrator password is required to access this area.
 
-#### 1. 📋 **En tableau**
-- Affichage structuré sous forme de tableau
-- En cliquant sur le lien d'ID analyse, un panneau s'ouvre avec l'analyse en question
-- Il vous suffit de cliquer dessus pour avoir toutes les informations de cette analyse
+- **Edit an analysis** — Edit the metadata, relationships, and properties of an existing analysis. Saved changes are written to Fuseki.
+- **Add an analysis** — Add an analysis to the ontology, including its bibliographic references and metadata.
+- **Delete an analysis** — Remove an obsolete or incorrect analysis.
 
-#### 2. 🔗 **En graphe**
-- **Double-clic sur un nœud** : Permet d'ouvrir un panneau avec toutes les analyses liées à ce nœud
-- Les analyses récupérées peuvent être exportées en PDF avec leurs références APA  
-- Si vous cliquez sur une analyse, vous avez toutes les informations de cette analyse qui s'affichent
-- **Clic droit prolongé sur un nœud** : Permet d'afficher la hiérarchie de la variable sélectionnée
+The source guide describes change history and automatic backups as part of the administration workflow.
 
-#### 3. 💾 **En SPARQL**
-- Permet de voir la requête générée que vous pouvez utiliser dans un autre serveur
-- Compatible avec GraphDB, Protégé et autres outils SPARQL  
- 
-### 📤 Options d'export supplémentaires
+## Support
 
-Vous avez 3 autres boutons d'export :
-
-| 📁 Format | 📝 Description |
-|-----------|----------------|
-| **Export PNG** | Récupère une photo/capture du résultat visuel |
-| **Export Excel** | Exporte le résultat dans un fichier Excel pour analyse |
-| **Export Turtle** | Récupère la partie de l'ontologie utilisable dans un autre outil |  
-
----
-
-## 🎓 Page de compétences (Interaction guidée)
-
-### Interface accordéon
-En arrivant, vous avez un desk accordéon qui vous permet de :
-- Composer la question que vous souhaitez
-- Sélectionner le début et la suite de la question via des menus déroulants
-- Construire des requêtes guidées sans connaître SPARQL
-
-### Résultats
-Le résultat est identique à celui de la page personnalisable :
-- Même options de visualisation (tableau, graphe, SPARQL)
-- Mêmes fonctionnalités d'export (PNG, Excel, Turtle)
-- Même interactivité sur les graphiques  
- 
-
----
-
-## 🔧 Page de modification (Administration)
-
-> ⚠️ **Accès restreint** - Cette page nécessite un mot de passe administrateur
-
-### Fonctionnalités disponibles
-
-#### 🖊️ **Bouton Modifier**
-- Permet d'éditer les analyses existantes dans l'ontologie
-- Modification des métadonnées, relations, et propriétés
-- Sauvegarde automatique dans la base de données Fuseki
-
-#### ➕ **Bouton Ajouter/Supprimer**
-- **Ajouter** : Intégration de nouvelles analyses à l'ontologie
-- **Supprimer** : Retrait d'analyses obsolètes ou erronées
-- Gestion des références bibliographiques et métadonnées
-
-### Sécurité
-- Authentification obligatoire pour accéder aux fonctions d'administration
-- Historique des modifications conservé
-- Sauvegarde automatique des données
-
----
-
-## 📞 Support et assistance
-
-- **Contact équipe** : Utilisez le bouton "Contact" de l'application
-- **Documentation** : Consultez "En savoir plus" pour les détails techniques
-- **Problèmes techniques** : L'équipe de recherche fournit le support
-
----
-
-*Guide utilisateur IA-CAD - Version mise à jour*
- 
-
- 
-
- 
-
- 
-
- 
-
- 
+- Use **Contact** to reach the research team for assistance.
+- Use **Learn more** for additional information about the project.
