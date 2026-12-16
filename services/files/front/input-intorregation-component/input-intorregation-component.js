@@ -210,8 +210,16 @@ class InputInterrogationComponent extends HTMLElement {
     }
 
 
-    displayLabel(value) {
-        return value.replace(/%20/g, ' ');
+        displayLabel(value) {
+        const label = String(value ?? '');
+
+        return label.replace(/(?:%[0-9a-f]{2})+/gi, encodedPart => {
+            try {
+                return decodeURIComponent(encodedPart);
+            } catch {
+                return encodedPart;
+            }
+        });
     }
 
     getSearchValue(input) {
@@ -717,6 +725,7 @@ class InputInterrogationComponent extends HTMLElement {
                 gender: gender ? gender.value : '',
                 relationDirection: relationDirection ? relationDirection.value : '',
                 sportType: this.getSearchValue(sportType),
+                sportLevel: this.querySelector('#sportLevel')?.value || '',
                 queryType: 'variable_relation'
             };
 

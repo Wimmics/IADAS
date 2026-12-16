@@ -715,3 +715,15 @@ select[multiple] option:hover {
 .demographics-grid input:valid {
     border-color: #27ae60;
 }
+
+#formMode > .acad-section,
+#formMode > .factors-section,
+#formMode > .relations-section,
+#formMode > .demographics-section {
+    height: auto;
+    align-self: stretch;
+}
+
+#formMode > .demographics-section {
+    overflow: visible;
+}

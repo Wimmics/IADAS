@@ -115,6 +115,7 @@ async function rechercher(data) {
             if (data.categoryVD) payload.categoryVD = data.categoryVD;
             if (data.relationDirection) payload.relationDirection = data.relationDirection;
             if (data.sportType) payload.sportType = data.sportType;
+            if (data.sportLevel) payload.sportLevel = data.sportLevel;
             if (data.gender) payload.gender = data.gender;
 
             if (data.ageCategory) {
@@ -374,7 +375,8 @@ function displayTableView() {
         ['relationDirection', 'Direction of the Relationship'],
         ['gender', '   Sex   '],
         ['sportName', 'Sport Name'],
-        ['meanAge', 'Mean Age']
+        ['meanAge', 'Mean Age'],
+        ['doi', 'DOI']
     ]);
 
     let tableHTML = `
@@ -412,7 +414,22 @@ function displayTableView() {
             // Détecter si c'est un ID d'analyse et le rendre cliquable
             let cellContent = String(displayValue).replace(/%20/g, ' ')
              .replace(/%2F/gi, '/');
-            if (isAnalysisId(variable, displayValue)) {
+            if (variable === 'doi') {
+                const doi = String(displayValue).trim()
+                    .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
+                    .replace(/^doi:\s*/i, '');
+
+                if (/^10\.\d{4,}\/\S+$/i.test(doi)) {
+                    const path = doi.split('/').map(encodeURIComponent).join('/');
+                    const label = doi.replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                    cellContent = `<a href="https://doi.org/${path}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+                } else {
+                    cellContent = '—';
+                }
+            
+            } else if (isAnalysisId(variable, displayValue)) {
                 cellContent = `<a href="#" onclick="openAnalysisPanelFromTable('${displayValue}', event)" 
                     style="color: #2980b9; text-decoration: underline; cursor: pointer;">
                     ${displayValue}
@@ -966,7 +983,7 @@ async function addLogoAndTitleToCanvas(originalCanvas, searchFilters = null) {
                 const ctx = finalCanvas.getContext('2d');
                 
                 const margin = 240; // Plus de marge pour le titre agrandi (x4)
-                const maxLogoSize = 480; // Logo agrandi (x4)
+                const maxLogoSize = 900; // Logo agrandi (x4)
                 const titleHeight = 320; // Espace pour le titre agrandi (x4)
                 const padding = 80;
                 

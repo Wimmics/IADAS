@@ -515,7 +515,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>`;
 
   let query = `${prefixes}
 
-SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationDirection ?reference ?gender ?populationType ?sportName WHERE {
+SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationDirection ?reference ?gender ?populationType ?sportName ?doi WHERE {
     ?analysis a iadas:Analysis .
     ?analysis iadas:complexityOfAnalysis ?complexity .
     FILTER(?complexity = "Simple analyses" || ?complexity = "simple analyses")
@@ -535,6 +535,15 @@ SELECT ?analysis ?vi ?vd ?categoryVI ?categoryVD ?mediator ?moderator ?relationD
     
     # Nouvelles colonnes ajoutées
     OPTIONAL { ?analysis iadas:analysisId ?reference }
+    OPTIONAL {
+        SELECT ?analysis (MIN(STR(?articleDoi)) AS ?doi)
+        WHERE {
+            ?article iadas:hasAnalysis ?analysis ;
+                     <http://purl.org/ontology/bibo/doi> ?articleDoi .
+            FILTER(STRLEN(STR(?articleDoi)) > 0)
+        }
+        GROUP BY ?analysis
+    }
     OPTIONAL { 
         ?analysis iadas:hasPopulation ?population .
         ?population iadas:gender ?gender .
@@ -1345,31 +1354,32 @@ if (filters.categoryVI && filters.categoryVI !== '') {
     console.log("🏅 Filtres catégories sport multiples ajoutés:", filters.sportCategories.join(', '));
   }
 
-  // Filtre sports multiples
-  if (filters.selectedSports && filters.selectedSports.length > 0) {
-    const sportConditions = filters.selectedSports.map(sport => 
-      `CONTAINS(LCASE(?sportName), "${sport.toLowerCase()}")`
-    );
-    
+  // Match the sport bindings already declared in the main query.
+  const selectedSports = filters.selectedSports?.length
+    ? filters.selectedSports
+    : filters.sportType ? [filters.sportType] : [];
+
+  if (selectedSports.length > 0) {
+    const sportConditions = selectedSports.map(sport => {
+      const term = JSON.stringify(sport.toLowerCase());
+      return `(CONTAINS(LCASE(?sportName), ${term}) || CONTAINS(LCASE(?sportRawName), ${term}))`;
+    });
+
     query += `
-    
-    # Filtrer sur les sports multiples
-    ?analysis iadas:hasSport ?sportURI .
-    BIND(REPLACE(STR(?sportURI), ".*sport-vocab/", "") AS ?sportName)
+    # Filter by sport
     FILTER(${sportConditions.join(' || ')})`;
-    
-    console.log("⚽ Filtres sports multiples ajoutés:", filters.selectedSports.join(', '));
   }
 
-  // Filtre sport unique (compatibilité)
-  if (filters.sportType && filters.sportType !== '' && !filters.selectedSports) {
+  
+  if (filters.sportLevel === 'Competitive' || filters.sportLevel === 'Recreational') {
+    const sportLevel = filters.sportLevel.toLowerCase();
     query += `
-    
-    # Filtrer sur les sports
-    ?analysis iadas:hasSport ?sportURI .
-    BIND(REPLACE(STR(?sportURI), ".*sport-vocab/", "") AS ?sportName)
-    FILTER(CONTAINS(LCASE(?sportName), "${filters.sportType.toLowerCase()}"))`;
-    console.log(" Filtre sport ajouté:", filters.sportType);
+    # Filter by sport level
+    FILTER EXISTS {
+        ?analysis iadas:hasPopulation ?population .
+        ?population iadas:sportLevel ?selectedSportLevel .
+        FILTER(LCASE(STR(?selectedSportLevel)) = "${sportLevel}")
+    }`;
   }
 
   // Filtre VI spécifique
