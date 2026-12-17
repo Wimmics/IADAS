@@ -168,6 +168,17 @@ class AnalysisPanel {
   }
 
   renderAnalysesList(nodeName, analysesData) {
+      const displayNodeName = String(nodeName ?? '')
+    .replace(/(?:%[0-9a-f]{2})+/gi, encodedPart => {
+      try {
+        return decodeURIComponent(encodedPart);
+      } catch {
+        return encodedPart;
+      }
+    })
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 
   const contentDiv = this.panelElement.querySelector('#analysis-content');
   
@@ -175,7 +186,7 @@ class AnalysisPanel {
     <div style="padding: 10px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
         <h3 style="color: #2980b9; margin: 0;">
-           Analyses related to "${nodeName}" (${analysesData.length})
+           Analyses related to "${displayNodeName}" (${analysesData.length})
         </h3>
         <button onclick="window.analysisPanel.exportAnalysesToPDF()" 
                 style="
