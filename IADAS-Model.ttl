@@ -1,27 +1,14 @@
-@base <http://ia-das.org/mapping#> .
-@prefix rr: <http://www.w3.org/ns/r2rml#> .
-@prefix rml: <http://semweb.mmlab.be/ns/rml#> .
-@prefix ql: <http://semweb.mmlab.be/ns/ql#> .
-@prefix iadas-data: <http://ia-das.org/data#> .
-@prefix iadas: <http://ia-das.org/onto#> .
-@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
-@prefix bibo: <http://purl.org/ontology/bibo/> .
-@prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix csvw: <http://www.w3.org/ns/csvw#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix bibo: <http://purl.org/ontology/bibo/>.
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
-# ============================================
-# Définition de l'ontologie principale
-# ============================================
+@prefix iadas: <http://ns.inria.fr/iadas/ontology/>.
 
-# Corriger le niveau de sport ne pas le mettre dans sport mais plutot dans population.
-# Ajouter l'hierarchie des sports.
-# Faire le lien vers les variables en appelant le lien depuis d'analyse.
-
-
-<http://ia-das.org/onto#>
+<http://ns.inria.fr/iadas/ontology/>
     a owl:Ontology ;
     dcterms:title "IA-DAS - Intelligence Artificielle , Désordre Alimentaire sportif"@fr ;
     dcterms:title "IA-DAS - Artificial Intelligence and Sports Eating Disorders"@en ;
@@ -29,14 +16,9 @@
     dcterms:description "Ontology for sport psychology research and sports activity data analysis with artificial intelligence"@en ;
     dcterms:creator "Équipe de recherche IA-DAS" ;
     dcterms:created "2025-08-14" ;
-    owl:versionInfo "1.0" ;
-    owl:imports <http://ia-das.org/taxonomy#> .
+    owl:versionInfo "1.1-rc.1" ;
+    owl:imports <http://ns.inria.fr/iadas/acad-vocab/>,<http://ns.inria.fr/iadas/sport-vocab/> .
 
-# ============================================
-# Classes principales avec documentation
-# ============================================
-
-# Article comme sous-classe de BIBO
 iadas:SportPsychologyArticle
     a owl:Class ;
     rdfs:subClassOf bibo:AcademicArticle ;
@@ -66,6 +48,30 @@ iadas:Sport
     rdfs:comment "Sport ou activité physique pratiqué(e) par les participants"@fr ;
     rdfs:comment "Sport or physical activity practiced by participants"@en .
 
+iadas:IndividualSport
+    a owl:Class ;
+    rdfs:subClassOf iadas:Sport ;
+    rdfs:label "Sport individuel"@fr ;
+    rdfs:label "Individual sport"@en ;
+    rdfs:comment "Sport pratiqué par un participant seul, sans participation d'une équipe."@fr ;
+    rdfs:comment "Sport practiced by a single participant, without participation of a team."@en.
+
+iadas:TeamSport
+    a owl:Class ;
+    rdfs:subClassOf iadas:Sport ;
+    rdfs:label "Sport collectif"@fr ;
+    rdfs:label "Team sport"@en ;
+    rdfs:comment "Sport pratiqué par un groupe de participants organisés en équipe."@fr ;
+    rdfs:comment "Sport practiced by a group of participants organized as a team."@en .
+
+iadas:MixedSport
+    a owl:Class ;
+    rdfs:subClassOf iadas:Sport ;
+    rdfs:label "Sport mixte"@fr ;
+    rdfs:label "Mixed sport"@en ;
+    rdfs:comment "Sport pratiqué individuellement et en équipe selon l'article."@fr ;
+    rdfs:comment "Sport practiced individually and as a team depending on the paper."@en .
+
 iadas:Relations
     a owl:Class ;
     rdfs:label "Relations statistiques"@fr ;
@@ -80,9 +86,37 @@ iadas:Variable
     rdfs:comment "Variable mesurée ou manipulée dans le cadre d'une recherche"@fr ;
     rdfs:comment "Variable measured or manipulated within research"@en .
 
-# Classes de statistiques
+iadas:VariableDependante
+    a owl:Class ;
+    rdfs:subClassOf iadas:Variable ;
+    rdfs:label "Variable dépendante"@fr ;
+    rdfs:label "Dependent Variable"@en ;
+    rdfs:comment "Variable dépendante dans une analyse"@fr ;
+    rdfs:comment "Dependent variable in an analysis"@en .
+
+iadas:VariableIndependante
+    a owl:Class ;
+    rdfs:subClassOf iadas:Variable ;
+    rdfs:label "Variable indépendante"@fr ;
+    rdfs:label "Independent Variable"@en ;
+    rdfs:comment "Variable indépendante dans une analyse"@fr ;
+    rdfs:comment "Independent variable in an analysis"@en .
+
+iadas:MeasurementTool
+    a owl:Class ;
+    rdfs:label "Outil de mesure"@fr ;
+    rdfs:label "Measurement tool"@en ;
+    rdfs:comment "Instrument, dispositif ou méthode permettant de mesurer une variable."@fr ;
+    rdfs:comment "Instrument, device or method used to measure a variable."@en .
+
+iadas:Statistics 
+    a owl:Class;
+    rdfs:label "Données statistiques d'âge"@fr, "Statistics data"@en ;
+    rdfs:comment "Statistiques descriptives des participants"@fr,"Descriptive statistics concerning participants"@en .
+
 iadas:AgeStatistics
     a owl:Class ;
+    rdfs:subClassOf iadas:Statistics;
     rdfs:label "Statistiques d'âge"@fr ;
     rdfs:label "Age Statistics"@en ;
     rdfs:comment "Statistiques descriptives concernant l'âge des participants"@fr ;
@@ -90,6 +124,7 @@ iadas:AgeStatistics
 
 iadas:BMIStatistics
     a owl:Class ;
+    rdfs:subClassOf iadas:Statistics;
     rdfs:label "Statistiques d'IMC"@fr ;
     rdfs:label "BMI Statistics"@en ;
     rdfs:comment "Statistiques descriptives concernant l'indice de masse corporelle"@fr ;
@@ -97,6 +132,7 @@ iadas:BMIStatistics
 
 iadas:ExerciseFrequencyStatistics
     a owl:Class ;
+    rdfs:subClassOf iadas:Statistics;
     rdfs:label "Statistiques de fréquence d'exercice"@fr ;
     rdfs:label "Exercise Frequency Statistics"@en ;
     rdfs:comment "Statistiques descriptives concernant la fréquence d'exercice"@fr ;
@@ -104,16 +140,13 @@ iadas:ExerciseFrequencyStatistics
 
 iadas:YearsOfExperienceStatistics
     a owl:Class ;
+    rdfs:subClassOf iadas:Statistics;
     rdfs:label "Statistiques d'années d'expérience"@fr ;
     rdfs:label "Years of Experience Statistics"@en ;
     rdfs:comment "Statistiques descriptives concernant les années d'expérience sportive"@fr ;
     rdfs:comment "Descriptive statistics concerning years of sports experience"@en .
 
-# ============================================
-# Propriétés avec domaines et ranges
-# ============================================
 
-# Propriétés liées aux articles
 iadas:country
     a owl:DatatypeProperty ;
     rdfs:label "pays"@fr ;
@@ -141,7 +174,6 @@ iadas:hasAnalysis
     rdfs:domain iadas:SportPsychologyArticle ;
     rdfs:range iadas:Analysis .
 
-# Propriétés liées aux analyses
 iadas:analysisId
     a owl:DatatypeProperty ;
     rdfs:label "identifiant d'analyse"@fr ;
@@ -167,7 +199,7 @@ iadas:hasSport
     rdfs:comment "Relie une analyse au sport étudié"@fr ;
     rdfs:comment "Links an analysis to the studied sport"@en ;
     rdfs:domain iadas:Analysis ;
-    rdfs:range iadas:Sport .
+    rdfs:range iadas:Sport, skos:Concept .
 
 iadas:hasRelation
     a owl:ObjectProperty ;
@@ -203,7 +235,7 @@ iadas:sampleSizeMobilized
     rdfs:comment "Nombre de participants mobilisés dans l'analyse"@fr ;
     rdfs:comment "Number of participants mobilized in the analysis"@en ;
     rdfs:domain iadas:Analysis ;
-    rdfs:range xsd:integer .
+    rdfs:range rdfs:Literal .
 
 # Propriétés des relations statistiques
 iadas:hasDependentVariable
@@ -224,6 +256,24 @@ iadas:hasIndependentVariable
     rdfs:domain iadas:Relations ;
     rdfs:range iadas:Variable .
 
+
+iadas:refersToVariable
+    a owl:ObjectProperty ;
+    rdfs:label "Fait référence à la variable"@fr ;
+    rdfs:label "Refers to variable"@en ;
+    rdfs:comment "Propriété liant un concept ou un élément à la variable correspondante."@fr ;
+    rdfs:comment "Property linking a concept or item to the corresponding variable."@en ;
+     rdfs:domain iadas:Variable ;
+     rdfs:range skos:Concept .
+
+iadas:measure
+    a rdf:Property ;
+    rdfs:label "mesure"@fr, "measure"@en ;
+    rdfs:comment "Outil ou concept de mesure identifié par une IRI, ou libellé de mesure fourni pour une variable médiatrice ou modératrice."@fr,
+                 "Measurement tool or concept identified by an IRI, or a measurement label for a mediator or moderator."@en ;
+    rdfs:domain iadas:Variable .
+
+
 iadas:degreR
     a owl:DatatypeProperty ;
     rdfs:label "degré r"@fr ;
@@ -231,7 +281,7 @@ iadas:degreR
     rdfs:comment "Coefficient de corrélation"@fr ;
     rdfs:comment "Correlation coefficient"@en ;
     rdfs:domain iadas:Relations ;
-    rdfs:range xsd:decimal .
+    rdfs:range rdfs:Literal .
 
 iadas:degreP
     a owl:DatatypeProperty ;
@@ -240,7 +290,8 @@ iadas:degreP
     rdfs:comment "Valeur de signification statistique"@fr ;
     rdfs:comment "Statistical significance value"@en ;
     rdfs:domain iadas:Relations ;
-    rdfs:range xsd:decimal .
+    rdfs:range rdfs:Literal .
+
 
 # Propriétés des populations
 iadas:sampleSize
@@ -250,7 +301,7 @@ iadas:sampleSize
     rdfs:comment "Nombre total de participants dans la population"@fr ;
     rdfs:comment "Total number of participants in the population"@en ;
     rdfs:domain iadas:Population ;
-    rdfs:range xsd:integer .
+    rdfs:range rdfs:Literal .
 
 iadas:gender
     a owl:DatatypeProperty ;
@@ -261,133 +312,21 @@ iadas:gender
     rdfs:domain iadas:Population ;
     rdfs:range xsd:string .
 
-iadas:ageStats
+iadas:hasStatistics
     a owl:ObjectProperty ;
-    rdfs:label "statistiques d'âge"@fr ;
-    rdfs:label "age statistics"@en ;
-    rdfs:comment "Relie une population à ses statistiques d'âge"@fr ;
-    rdfs:comment "Links a population to its age statistics"@en ;
+    rdfs:label "a pour statistiques"@fr, "has statistics"@en ;
+    rdfs:comment "Relie une population à ses statistiques descriptives."@fr,
+                 "Links a population to its descriptive statistics."@en ;
     rdfs:domain iadas:Population ;
-    rdfs:range iadas:AgeStatistics .
-
-# Propriétés des sports
-iadas:sportName
-    a owl:DatatypeProperty ;
-    rdfs:label "nom du sport"@fr ;
-    rdfs:label "sport name"@en ;
-    rdfs:comment "Nom de l'activité sportive"@fr ;
-    rdfs:comment "Name of the sport activity"@en ;
-    rdfs:domain iadas:Sport ;
-    rdfs:range xsd:string .
+    rdfs:range iadas:Statistics.
 
 iadas:sportLevel
     a owl:DatatypeProperty ;
     rdfs:label "niveau de sport"@fr ;
     rdfs:label "sport level"@en ;
-    rdfs:comment "Niveau de pratique sportive"@fr ;
-    rdfs:comment "Level of sport practice"@en ;
-    rdfs:domain iadas:Sport ;
-    rdfs:range xsd:string .
-
-# Propriétés de liaison taxonomique
-iadas:hasVariableConcept
-    a owl:ObjectProperty ;
-    rdfs:label "a pour concept de variable"@fr ;
-    rdfs:label "has variable concept"@en ;
-    rdfs:comment "Relie une variable à son concept dans la taxonomie IA-DAS"@fr ;
-    rdfs:comment "Links a variable to its concept in the IA-DAS taxonomy"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range owl:Thing .
-
-# Propriétés existantes conservées pour compatibilité
-iadas:hasCategory
-    a owl:DatatypeProperty ;
-    rdfs:label "a pour catégorie"@fr ;
-    rdfs:label "has category"@en ;
-    rdfs:comment "Catégorie de la variable (DEAB, interpersonnel, intrapersonnel, etc.)"@fr ;
-    rdfs:comment "Category of the variable (DEAB, interpersonal, intrapersonal, etc.)"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:VD
-    a owl:DatatypeProperty ;
-    rdfs:label "variable dépendante"@fr ;
-    rdfs:label "dependent variable"@en ;
-    rdfs:comment "Nom de la variable dépendante finale"@fr ;
-    rdfs:comment "Final dependent variable name"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:VI
-    a owl:DatatypeProperty ;
-    rdfs:label "variable indépendante"@fr ;
-    rdfs:label "independent variable"@en ;
-    rdfs:comment "Nom de la variable indépendante finale"@fr ;
-    rdfs:comment "Final independent variable name"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:variableType
-    a owl:DatatypeProperty ;
-    rdfs:label "type de variable"@fr ;
-    rdfs:label "variable type"@en ;
-    rdfs:comment "Type de variable (VD ou VI)"@fr ;
-    rdfs:comment "Type of variable (DV or IV)"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:measure
-    a owl:DatatypeProperty ;
-    rdfs:label "mesure"@fr ;
-    rdfs:label "measure"@en ;
-    rdfs:comment "Instrument ou méthode de mesure de la variable"@fr ;
-    rdfs:comment "Instrument or method for measuring the variable"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:subClass1
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-classe 1"@fr ;
-    rdfs:label "sub-class 1"@en ;
-    rdfs:comment "Premier niveau de sous-classification"@fr ;
-    rdfs:comment "First level of sub-classification"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:subClass2
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-classe 2"@fr ;
-    rdfs:label "sub-class 2"@en ;
-    rdfs:comment "Deuxième niveau de sous-classification"@fr ;
-    rdfs:comment "Second level of sub-classification"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:subClass3
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-classe 3"@fr ;
-    rdfs:label "sub-class 3"@en ;
-    rdfs:comment "Troisième niveau de sous-classification"@fr ;
-    rdfs:comment "Third level of sub-classification"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:subClass4
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-classe 4"@fr ;
-    rdfs:label "sub-class 4"@en ;
-    rdfs:comment "Quatrième niveau de sous-classification (VI seulement)"@fr ;
-    rdfs:comment "Fourth level of sub-classification (IV only)"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range xsd:string .
-
-iadas:finalClass
-    a owl:DatatypeProperty ;
-    rdfs:label "classe finale"@fr ;
-    rdfs:label "final class"@en ;
-    rdfs:comment "Classification finale de la variable"@fr ;
-    rdfs:comment "Final classification of the variable"@en ;
-    rdfs:domain iadas:Variable ;
+    rdfs:comment "Niveau de pratique sportive de la population"@fr ;
+    rdfs:comment "Sport practice level of the population"@en ;
+    rdfs:domain iadas:Population ;
     rdfs:range xsd:string .
 
 # Propriétés supplémentaires documentées
@@ -431,19 +370,37 @@ iadas:hasModerator
     a owl:ObjectProperty ;
     rdfs:label "a pour modérateur"@fr ;
     rdfs:label "has moderator"@en ;
-    rdfs:comment "Variable modératrice dans la relation complexe"@fr ;
-    rdfs:comment "Moderating variable in the complex relation"@en ;
-    rdfs:domain iadas:ComplexRelation ;
+    rdfs:comment "Variable modératrice dans l'analyse"@fr ;
+    rdfs:comment "Moderating variable in the analysis"@en ;
+    rdfs:domain iadas:Relations ;
     rdfs:range iadas:VariableModeratrice .
+
+iadas:moderatorMeasure
+    a owl:DatatypeProperty ;
+    rdfs:label "mesure du modérateur"@fr ;
+    rdfs:label "moderator measure"@en ;
+    rdfs:comment "Instrument de mesure du modérateur"@fr ;
+    rdfs:comment "Measurement instrument for the moderator"@en ;
+    rdfs:domain iadas:Analysis ;
+    rdfs:range xsd:string .
 
 iadas:hasMediator
     a owl:ObjectProperty ;
     rdfs:label "a pour médiateur"@fr ;
     rdfs:label "has mediator"@en ;
-    rdfs:comment "Variable médiatrice dans la relation complexe"@fr ;
-    rdfs:comment "Mediating variable in the complex relation"@en ;
-    rdfs:domain iadas:ComplexRelation ;
+    rdfs:comment "Variable médiatrice dans l'analyse"@fr ;
+    rdfs:comment "Mediating variable in the analysis"@en ;
+    rdfs:domain iadas:Relations ;
     rdfs:range iadas:VariableMediatrice .
+
+iadas:mediatorMeasure
+    a owl:DatatypeProperty ;
+    rdfs:label "mesure du médiateur"@fr ;
+    rdfs:label "mediator measure"@en ;
+    rdfs:comment "Instrument de mesure du médiateur"@fr ;
+    rdfs:comment "Measurement instrument for the mediator"@en ;
+    rdfs:domain iadas:Analysis ;
+    rdfs:range xsd:string .
 
 iadas:acads
     a owl:DatatypeProperty ;
@@ -453,98 +410,6 @@ iadas:acads
     rdfs:comment "ACADS score or measure (domain-specific)"@en ;
     rdfs:domain iadas:Analysis ;
     rdfs:range xsd:string .
-
-# Propriétés des statistiques d'âge
-iadas:ageDescription
-    a owl:DatatypeProperty ;
-    rdfs:label "description de l'âge"@fr ;
-    rdfs:label "age description"@en ;
-    rdfs:comment "Description textuelle des caractéristiques d'âge"@fr ;
-    rdfs:comment "Textual description of age characteristics"@en ;
-    rdfs:domain iadas:AgeStatistics ;
-    rdfs:range xsd:string .
-
-iadas:meanAge
-    a owl:DatatypeProperty ;
-    rdfs:label "âge moyen"@fr ;
-    rdfs:label "mean age"@en ;
-    rdfs:comment "Âge moyen des participants"@fr ;
-    rdfs:comment "Mean age of participants"@en ;
-    rdfs:domain iadas:AgeStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:sdAge
-    a owl:DatatypeProperty ;
-    rdfs:label "écart-type de l'âge"@fr ;
-    rdfs:label "age standard deviation"@en ;
-    rdfs:comment "Écart-type de l'âge des participants"@fr ;
-    rdfs:comment "Standard deviation of participants' age"@en ;
-    rdfs:domain iadas:AgeStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:minAge
-    a owl:DatatypeProperty ;
-    rdfs:label "âge minimum"@fr ;
-    rdfs:label "minimum age"@en ;
-    rdfs:comment "Âge minimum des participants"@fr ;
-    rdfs:comment "Minimum age of participants"@en ;
-    rdfs:domain iadas:AgeStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:maxAge
-    a owl:DatatypeProperty ;
-    rdfs:label "âge maximum"@fr ;
-    rdfs:label "maximum age"@en ;
-    rdfs:comment "Âge maximum des participants"@fr ;
-    rdfs:comment "Maximum age of participants"@en ;
-    rdfs:domain iadas:AgeStatistics ;
-    rdfs:range xsd:decimal .
-
-# Propriétés des statistiques d'IMC
-iadas:bmiDescription
-    a owl:DatatypeProperty ;
-    rdfs:label "description de l'IMC"@fr ;
-    rdfs:label "BMI description"@en ;
-    rdfs:comment "Description textuelle des caractéristiques d'IMC"@fr ;
-    rdfs:comment "Textual description of BMI characteristics"@en ;
-    rdfs:domain iadas:BMIStatistics ;
-    rdfs:range xsd:string .
-
-iadas:meanBMI
-    a owl:DatatypeProperty ;
-    rdfs:label "IMC moyen"@fr ;
-    rdfs:label "mean BMI"@en ;
-    rdfs:comment "IMC moyen des participants"@fr ;
-    rdfs:comment "Mean BMI of participants"@en ;
-    rdfs:domain iadas:BMIStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:sdBMI
-    a owl:DatatypeProperty ;
-    rdfs:label "écart-type de l'IMC"@fr ;
-    rdfs:label "BMI standard deviation"@en ;
-    rdfs:comment "Écart-type de l'IMC des participants"@fr ;
-    rdfs:comment "Standard deviation of participants' BMI"@en ;
-    rdfs:domain iadas:BMIStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:minBMI
-    a owl:DatatypeProperty ;
-    rdfs:label "IMC minimum"@fr ;
-    rdfs:label "minimum BMI"@en ;
-    rdfs:comment "IMC minimum des participants"@fr ;
-    rdfs:comment "Minimum BMI of participants"@en ;
-    rdfs:domain iadas:BMIStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:maxBMI
-    a owl:DatatypeProperty ;
-    rdfs:label "IMC maximum"@fr ;
-    rdfs:label "maximum BMI"@en ;
-    rdfs:comment "IMC maximum des participants"@fr ;
-    rdfs:comment "Maximum BMI of participants"@en ;
-    rdfs:domain iadas:BMIStatistics ;
-    rdfs:range xsd:decimal .
 
 # Propriétés des relations statistiques supplémentaires
 iadas:signeP
@@ -563,7 +428,7 @@ iadas:degreBeta
     rdfs:comment "Coefficient bêta de régression"@fr ;
     rdfs:comment "Beta regression coefficient"@en ;
     rdfs:domain iadas:Relations ;
-    rdfs:range xsd:decimal .
+    rdfs:range rdfs:Literal .
 
 iadas:degreR2
     a owl:DatatypeProperty ;
@@ -572,7 +437,7 @@ iadas:degreR2
     rdfs:comment "Coefficient de détermination R²"@fr ;
     rdfs:comment "R² coefficient of determination"@en ;
     rdfs:domain iadas:Relations ;
-    rdfs:range xsd:decimal .
+    rdfs:range rdfs:Literal .
 
 iadas:resultatRelation
     a owl:DatatypeProperty ;
@@ -583,23 +448,6 @@ iadas:resultatRelation
     rdfs:domain iadas:Relations ;
     rdfs:range xsd:string .
 
-iadas:sousGroupeAnalyse
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-groupe d'analyse"@fr ;
-    rdfs:label "analysis subgroup"@en ;
-    rdfs:comment "Sous-groupe spécifique pour l'analyse"@fr ;
-    rdfs:comment "Specific subgroup for the analysis"@en ;
-    rdfs:domain iadas:Relations ;
-    rdfs:range xsd:string .
-
-iadas:sousGroupeAnalyse2
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-groupe d'analyse 2"@fr ;
-    rdfs:label "analysis subgroup 2"@en ;
-    rdfs:comment "Deuxième sous-groupe pour l'analyse"@fr ;
-    rdfs:comment "Second subgroup for the analysis"@en ;
-    rdfs:domain iadas:Relations ;
-    rdfs:range xsd:string .
 
 iadas:relationDegreeSecondary
     a owl:DatatypeProperty ;
@@ -647,24 +495,6 @@ iadas:inclusionCriteria
     rdfs:domain iadas:Population ;
     rdfs:range xsd:string .
 
-iadas:sousGroupeAnalyse1
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-groupe d'analyse 1"@fr ;
-    rdfs:label "analysis subgroup 1"@en ;
-    rdfs:comment "Premier sous-groupe pour l'analyse de population"@fr ;
-    rdfs:comment "First subgroup for population analysis"@en ;
-    rdfs:domain iadas:Population ;
-    rdfs:range xsd:string .
-
-iadas:sousGroupeAnalyse2
-    a owl:DatatypeProperty ;
-    rdfs:label "sous-groupe d'analyse 2"@fr ;
-    rdfs:label "analysis subgroup 2"@en ;
-    rdfs:comment "Deuxième sous-groupe pour l'analyse de population"@fr ;
-    rdfs:comment "Second subgroup for population analysis"@en ;
-    rdfs:domain iadas:Population ;
-    rdfs:range xsd:string .
-
 # Propriétés supplémentaires des sports
 iadas:sportPracticeType
     a owl:DatatypeProperty ;
@@ -672,309 +502,234 @@ iadas:sportPracticeType
     rdfs:label "sport practice type"@en ;
     rdfs:comment "Type ou modalité de pratique sportive"@fr ;
     rdfs:comment "Type or modality of sport practice"@en ;
+    rdfs:domain iadas:Analysis ;
+    rdfs:range xsd:string .
+
+iadas:hasSportDiscipline
+    a owl:ObjectProperty ;
+    rdfs:label "Catégorie de sport"@fr ;
+    rdfs:label "sport category"@en ;
+    rdfs:comment "Catégorie ou spécialisation du sport"@fr ;
+    rdfs:comment "Category or specialization of the sport"@en ;
     rdfs:domain iadas:Sport ;
+    rdfs:range skos:Concept .
+
+# Propriétés des statistiques
+iadas:hasDescription
+    a owl:DatatypeProperty ;
+    rdfs:label "description de la statistique"@fr ;
+    rdfs:label "statistic description"@en ;
+    rdfs:comment "Description textuelle des caractéristiques de la statistique."@fr ;
+    rdfs:comment "Textual description of the characteristics of the statistic."@en ;
+    rdfs:domain iadas:Statistics ;
     rdfs:range xsd:string .
 
-iadas:sportSubcategory
+iadas:hasMeanValue
     a owl:DatatypeProperty ;
-    rdfs:label "sous-catégorie de sport"@fr ;
-    rdfs:label "sport subcategory"@en ;
-    rdfs:comment "Sous-catégorie ou spécialisation du sport"@fr ;
-    rdfs:comment "Subcategory or specialization of the sport"@en ;
+    rdfs:label "valeur moyenne"@fr ;
+    rdfs:label "mean value"@en ;
+    rdfs:comment "Valeur moyenne de la mesure statistique."@fr ;
+    rdfs:comment "Mean value of the statistical measure."@en ;
+    rdfs:domain iadas:Statistics ;
+    rdfs:range rdfs:Literal .
+
+iadas:hasSdValue
+    a owl:DatatypeProperty ;
+    rdfs:label "écart-type"@fr ;
+    rdfs:label "standard deviation"@en ;
+    rdfs:comment "Écart-type de la mesure statistique."@fr ;
+    rdfs:comment "Standard deviation of the statistical measure."@en ;
+    rdfs:domain iadas:Statistics ;
+    rdfs:range xsd:decimal .
+
+iadas:hasMinValue
+    a owl:DatatypeProperty ;
+    rdfs:label "valeur minimale"@fr ;
+    rdfs:label "minimum value"@en ;
+    rdfs:comment "Valeur minimale observée pour la mesure statistique."@fr ;
+    rdfs:comment "Minimum observed value of the statistical measure."@en ;
+    rdfs:domain iadas:Statistics ;
+    rdfs:range xsd:decimal .
+
+iadas:hasMaxValue
+    a owl:DatatypeProperty ;
+    rdfs:label "valeur maximale"@fr ;
+    rdfs:label "maximum value"@en ;
+    rdfs:comment "Valeur maximale observée pour la mesure statistique."@fr ;
+    rdfs:comment "Maximum observed value of the statistical measure."@en ;
+    rdfs:domain iadas:Statistics ;
+    rdfs:range xsd:decimal .
+
+iadas:hasStatUnit
+    a owl:DatatypeProperty ;
+    rdfs:label "unité de mesure"@fr ;
+    rdfs:label "measurement unit"@en ;
+    rdfs:comment "Unité utilisée pour exprimer la mesure statistique."@fr ;
+    rdfs:comment "Unit used to express the statistical measure."@en ;
+    rdfs:domain iadas:Statistics ;
+    rdfs:range xsd:string .
+
+iadas:hasStatBase
+    a owl:DatatypeProperty ;
+    rdfs:label "base de mesure"@fr ;
+    rdfs:label "measurement base"@en ;
+    rdfs:comment "Base ou période de référence utilisée pour la mesure."@fr ;
+    rdfs:comment "Reference base or period used for the measurement."@en ;
+    rdfs:domain iadas:Statistics ;
+    rdfs:range xsd:string .
+
+# Variables et outils de mesure
+iadas:VariableMediatrice a owl:Class ;
+    rdfs:subClassOf iadas:Variable ;
+    rdfs:label "Variable médiatrice"@fr, "Mediator variable"@en .
+
+iadas:VariableModeratrice a owl:Class ;
+    rdfs:subClassOf iadas:Variable ;
+    rdfs:label "Variable modératrice"@fr, "Moderator variable"@en .
+
+<http://ia-das.org/onto#MeasurementTools> a owl:Class ;
+    owl:equivalentClass iadas:MeasurementTool ;
+    rdfs:label "Outils de mesure (ancien identifiant)"@fr, "Measurement tools (legacy identifier)"@en .
+
+iadas:sportCategory a owl:ObjectProperty ;
     rdfs:domain iadas:Sport ;
-    rdfs:range xsd:string .
+    rdfs:range skos:Concept ;
+    rdfs:label "catégorie de sport"@fr, "sport category"@en .
 
-# Propriétés supplémentaires des statistiques
-iadas:bmiStats
-    a owl:ObjectProperty ;
-    rdfs:label "statistiques d'IMC"@fr ;
-    rdfs:label "BMI statistics"@en ;
-    rdfs:comment "Relie une population à ses statistiques d'IMC"@fr ;
-    rdfs:comment "Links a population to its BMI statistics"@en ;
-    rdfs:domain iadas:Population ;
-    rdfs:range iadas:BMIStatistics .
-
-iadas:exerciseFreqStats
-    a owl:ObjectProperty ;
-    rdfs:label "statistiques de fréquence d'exercice"@fr ;
-    rdfs:label "exercise frequency statistics"@en ;
-    rdfs:comment "Relie une population à ses statistiques de fréquence d'exercice"@fr ;
-    rdfs:comment "Links a population to its exercise frequency statistics"@en ;
-    rdfs:domain iadas:Population ;
-    rdfs:range iadas:ExerciseFrequencyStatistics .
-
-iadas:experienceStats
-    a owl:ObjectProperty ;
-    rdfs:label "statistiques d'expérience"@fr ;
-    rdfs:label "experience statistics"@en ;
-    rdfs:comment "Relie une population à ses statistiques d'années d'expérience"@fr ;
-    rdfs:comment "Links a population to its years of experience statistics"@en ;
-    rdfs:domain iadas:Population ;
-    rdfs:range iadas:YearsOfExperienceStatistics .
-
-# Propriétés des statistiques de fréquence d'exercice
-iadas:exerciseFreqDescription
-    a owl:DatatypeProperty ;
-    rdfs:label "description de la fréquence d'exercice"@fr ;
-    rdfs:label "exercise frequency description"@en ;
-    rdfs:comment "Description textuelle de la fréquence d'exercice"@fr ;
-    rdfs:comment "Textual description of exercise frequency"@en ;
-    rdfs:domain iadas:ExerciseFrequencyStatistics ;
-    rdfs:range xsd:string .
-
-iadas:meanExFR
-    a owl:DatatypeProperty ;
-    rdfs:label "fréquence d'exercice moyenne"@fr ;
-    rdfs:label "mean exercise frequency"@en ;
-    rdfs:comment "Fréquence d'exercice moyenne"@fr ;
-    rdfs:comment "Mean exercise frequency"@en ;
-    rdfs:domain iadas:ExerciseFrequencyStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:sdExFR
-    a owl:DatatypeProperty ;
-    rdfs:label "écart-type de la fréquence d'exercice"@fr ;
-    rdfs:label "exercise frequency standard deviation"@en ;
-    rdfs:comment "Écart-type de la fréquence d'exercice"@fr ;
-    rdfs:comment "Standard deviation of exercise frequency"@en ;
-    rdfs:domain iadas:ExerciseFrequencyStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:minExFR
-    a owl:DatatypeProperty ;
-    rdfs:label "fréquence d'exercice minimum"@fr ;
-    rdfs:label "minimum exercise frequency"@en ;
-    rdfs:comment "Fréquence d'exercice minimum"@fr ;
-    rdfs:comment "Minimum exercise frequency"@en ;
-    rdfs:domain iadas:ExerciseFrequencyStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:maxExFR
-    a owl:DatatypeProperty ;
-    rdfs:label "fréquence d'exercice maximum"@fr ;
-    rdfs:label "maximum exercise frequency"@en ;
-    rdfs:comment "Fréquence d'exercice maximum"@fr ;
-    rdfs:comment "Maximum exercise frequency"@en ;
-    rdfs:domain iadas:ExerciseFrequencyStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:freqUnit
-    a owl:DatatypeProperty ;
-    rdfs:label "unité de fréquence"@fr ;
-    rdfs:label "frequency unit"@en ;
-    rdfs:comment "Unité de mesure de la fréquence"@fr ;
-    rdfs:comment "Unit of frequency measurement"@en ;
-    rdfs:domain iadas:ExerciseFrequencyStatistics ;
-    rdfs:range xsd:string .
-
-iadas:freqBase
-    a owl:DatatypeProperty ;
-    rdfs:label "base de fréquence"@fr ;
-    rdfs:label "frequency base"@en ;
-    rdfs:comment "Base temporelle de la fréquence (par semaine, par mois, etc.)"@fr ;
-    rdfs:comment "Temporal base of frequency (per week, per month, etc.)"@en ;
-    rdfs:domain iadas:ExerciseFrequencyStatistics ;
-    rdfs:range xsd:string .
-
-# Propriétés des statistiques d'expérience
-iadas:experienceDescription
-    a owl:DatatypeProperty ;
-    rdfs:label "description de l'expérience"@fr ;
-    rdfs:label "experience description"@en ;
-    rdfs:comment "Description textuelle des années d'expérience"@fr ;
-    rdfs:comment "Textual description of years of experience"@en ;
-    rdfs:domain iadas:YearsOfExperienceStatistics ;
-    rdfs:range xsd:string .
-
-iadas:meanYOE
-    a owl:DatatypeProperty ;
-    rdfs:label "années d'expérience moyennes"@fr ;
-    rdfs:label "mean years of experience"@en ;
-    rdfs:comment "Nombre moyen d'années d'expérience"@fr ;
-    rdfs:comment "Mean number of years of experience"@en ;
-    rdfs:domain iadas:YearsOfExperienceStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:sdYOE
-    a owl:DatatypeProperty ;
-    rdfs:label "écart-type des années d'expérience"@fr ;
-    rdfs:label "years of experience standard deviation"@en ;
-    rdfs:comment "Écart-type des années d'expérience"@fr ;
-    rdfs:comment "Standard deviation of years of experience"@en ;
-    rdfs:domain iadas:YearsOfExperienceStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:minYOE
-    a owl:DatatypeProperty ;
-    rdfs:label "années d'expérience minimum"@fr ;
-    rdfs:label "minimum years of experience"@en ;
-    rdfs:comment "Nombre minimum d'années d'expérience"@fr ;
-    rdfs:comment "Minimum number of years of experience"@en ;
-    rdfs:domain iadas:YearsOfExperienceStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:maxYOE
-    a owl:DatatypeProperty ;
-    rdfs:label "années d'expérience maximum"@fr ;
-    rdfs:label "maximum years of experience"@en ;
-    rdfs:comment "Nombre maximum d'années d'expérience"@fr ;
-    rdfs:comment "Maximum number of years of experience"@en ;
-    rdfs:domain iadas:YearsOfExperienceStatistics ;
-    rdfs:range xsd:decimal .
-
-iadas:expUnit
-    a owl:DatatypeProperty ;
-    rdfs:label "unité d'expérience"@fr ;
-    rdfs:label "experience unit"@en ;
-    rdfs:comment "Unité de mesure de l'expérience (années, mois, etc.)"@fr ;
-    rdfs:comment "Unit of experience measurement (years, months, etc.)"@en ;
-    rdfs:domain iadas:YearsOfExperienceStatistics ;
-    rdfs:range xsd:string .
-
-# Nouvelles propriétés — données 2026
-iadas:continent
-    a owl:DatatypeProperty ;
-    rdfs:label "continent"@fr ;
-    rdfs:label "continent"@en ;
-    rdfs:comment "Continent où l'étude a été menée"@fr ;
-    rdfs:comment "Continent where the study was conducted"@en ;
+iadas:articleId a owl:DatatypeProperty ;
+    rdfs:label "identifiant de l’article"@fr, "article identifier"@en ;
     rdfs:domain iadas:SportPsychologyArticle ;
     rdfs:range xsd:string .
 
-iadas:numberOfSportStudied
-    a owl:DatatypeProperty ;
-    rdfs:label "nombre de sports étudiés"@fr ;
-    rdfs:label "number of sport studied"@en ;
-    rdfs:comment "Nombre de sports distincts inclus dans l'analyse"@fr ;
-    rdfs:comment "Number of distinct sports included in the analysis"@en ;
-    rdfs:domain iadas:Analysis ;
-    rdfs:range xsd:integer .
+iadas:continent a owl:DatatypeProperty ;
+    rdfs:label "continent"@fr, "continent"@en ;
+    rdfs:domain iadas:SportPsychologyArticle ;
+    rdfs:range xsd:string .
 
-iadas:complexityOfAnalysis
-    a owl:DatatypeProperty ;
-    rdfs:label "complexité de l'analyse"@fr ;
-    rdfs:label "complexity of analysis"@en ;
-    rdfs:comment "Niveau de complexité de l'analyse statistique"@fr ;
-    rdfs:comment "Complexity level of the statistical analysis"@en ;
+iadas:numberOfSportStudied a owl:DatatypeProperty ;
+    rdfs:label "nombre de sports étudiés (catégorie)"@fr, "number of sports studied (category)"@en ;
     rdfs:domain iadas:Analysis ;
     rdfs:range xsd:string .
 
-iadas:groupStatisticalAnalysis
-    a owl:DatatypeProperty ;
-    rdfs:label "groupe d'analyse statistique"@fr ;
-    rdfs:label "group statistical analysis"@en ;
-    rdfs:comment "Groupe ou catégorie de la méthode d'analyse statistique utilisée"@fr ;
-    rdfs:comment "Group or category of the statistical analysis method used"@en ;
+iadas:complexityOfAnalysis a owl:DatatypeProperty ;
+    rdfs:label "complexité de l’analyse"@fr, "analysis complexity"@en ;
     rdfs:domain iadas:Analysis ;
     rdfs:range xsd:string .
 
-# Enrichissement OWL — Jour 9 (méthode SELAR3, étape 6 : Relations)
-
-# Sous-classes de Variable
-iadas:VariableIndependante
-    a owl:Class ;
-    rdfs:subClassOf iadas:Variable ;
-    rdfs:label "Variable indépendante"@fr ;
-    rdfs:label "Independent Variable"@en ;
-    rdfs:comment "Facteur psychologique ou contextuel dont on étudie l'influence sur un comportement alimentaire"@fr ;
-    rdfs:comment "Psychological or contextual factor whose influence on an eating behaviour is studied"@en .
-
-iadas:VariableDependante
-    a owl:Class ;
-    rdfs:subClassOf iadas:Variable ;
-    rdfs:label "Variable dépendante"@fr ;
-    rdfs:label "Dependent Variable"@en ;
-    rdfs:comment "Comportement alimentaire dysfonctionnel mesuré dans l'étude (sous la catégorie DEAB)"@fr ;
-    rdfs:comment "Dysfunctional eating behaviour measured in the study (under the DEAB category)"@en .
-
-# Modélisation des relations complexes (médiateur/modérateur) — validée par Molka Tounsi Dhouib, 24/07/2026
-iadas:VariableMediatrice
-    a owl:Class ;
-    rdfs:subClassOf iadas:Variable ;
-    rdfs:label "Variable médiatrice"@fr ;
-    rdfs:label "Mediating Variable"@en ;
-    rdfs:comment "Variable qui explique le mécanisme par lequel une variable indépendante influence une variable dépendante"@fr ;
-    rdfs:comment "Variable explaining the mechanism by which an independent variable influences a dependent variable"@en .
-
-iadas:VariableModeratrice
-    a owl:Class ;
-    rdfs:subClassOf iadas:Variable ;
-    rdfs:label "Variable modératrice"@fr ;
-    rdfs:label "Moderating Variable"@en ;
-    rdfs:comment "Variable qui influence la force ou la direction de la relation entre variable indépendante et dépendante"@fr ;
-    rdfs:comment "Variable influencing the strength or direction of the relation between independent and dependent variable"@en .
-
-iadas:ComplexRelation
-    a owl:Class ;
-    rdfs:subClassOf iadas:Relations ;
-    rdfs:label "Relation complexe"@fr ;
-    rdfs:label "Complex Relation"@en ;
-    rdfs:comment "Relation statistique impliquant un médiateur et/ou un modérateur"@fr ;
-    rdfs:comment "Statistical relation involving a mediator and/or a moderator"@en .
-
-iadas:MediatedRelation
-    a owl:Class ;
-    rdfs:subClassOf iadas:ComplexRelation ;
-    rdfs:label "Relation médiatisée"@fr ;
-    rdfs:label "Mediated Relation"@en ;
-    rdfs:comment "Relation complexe impliquant une variable médiatrice"@fr ;
-    rdfs:comment "Complex relation involving a mediating variable"@en .
-
-iadas:ModeratedRelation
-    a owl:Class ;
-    rdfs:subClassOf iadas:ComplexRelation ;
-    rdfs:label "Relation modérée"@fr ;
-    rdfs:label "Moderated Relation"@en ;
-    rdfs:comment "Relation complexe impliquant une variable modératrice"@fr ;
-    rdfs:comment "Complex relation involving a moderating variable"@en .
-
-# Propriétés inverses
-iadas:isAnalysisOf
-    a owl:ObjectProperty ;
-    owl:inverseOf iadas:hasAnalysis ;
-    rdfs:label "est l'analyse de"@fr ;
-    rdfs:label "is analysis of"@en ;
-    rdfs:comment "Relie une analyse à l'article dont elle est issue"@fr ;
-    rdfs:comment "Links an analysis back to its source article"@en ;
+iadas:relationDirection a owl:DatatypeProperty ;
+    rdfs:label "sens de la relation"@fr, "direction of the relationship"@en ;
     rdfs:domain iadas:Analysis ;
-    rdfs:range iadas:SportPsychologyArticle .
+    rdfs:range xsd:string .
 
-iadas:isPopulationOf
-    a owl:ObjectProperty ;
-    owl:inverseOf iadas:hasPopulation ;
-    rdfs:label "est la population de"@fr ;
-    rdfs:label "is population of"@en ;
-    rdfs:comment "Relie une population à l'analyse qui la référence"@fr ;
-    rdfs:comment "Links a population back to the analysis that references it"@en ;
-    rdfs:domain iadas:Population ;
-    rdfs:range iadas:Analysis .
+iadas:groupStatisticalAnalysis a owl:DatatypeProperty ;
+    rdfs:label "groupe d’analyses statistiques"@fr, "statistical analysis group"@en ;
+    rdfs:domain iadas:Analysis ;
+    rdfs:range xsd:string .
 
-# Lien sémantique Variable → concept ACAD-vocab
-iadas:refersToVariable
-    a owl:ObjectProperty ;
-    rdfs:label "réfère à la variable"@fr ;
-    rdfs:label "refers to variable"@en ;
-    rdfs:comment "Relie une variable (VI ou VD) à son concept correspondant dans le vocabulaire SKOS ACAD-vocab"@fr ;
-    rdfs:comment "Links a research variable (IV or DV) to its corresponding concept in the ACAD-vocab SKOS taxonomy"@en ;
-    rdfs:domain iadas:Variable ;
-    rdfs:range skos:Concept .
+iadas:sportSubcategory a owl:DatatypeProperty ;
+    rdfs:label "sous-catégorie de sport"@fr, "sport subcategory"@en ;
+    rdfs:domain iadas:Analysis ;
+    rdfs:range xsd:string .
 
-# Statistiques descriptives généralisées
-iadas:hasStatistics
-    a owl:ObjectProperty ;
-    rdfs:label "a pour statistiques"@fr ;
-    rdfs:label "has statistics"@en ;
-    rdfs:comment "Relie une population à ses statistiques descriptives (âge, IMC, fréquence d'exercice, expérience)"@fr ;
-    rdfs:comment "Links a population to its descriptive statistics (age, BMI, exercise frequency, experience)"@en ;
-    rdfs:domain iadas:Population ;
-    rdfs:range iadas:AgeStatistics .
-
-# Force du lien statistique (suggestion encadrante)
-iadas:effectSize
-    a owl:DatatypeProperty ;
-    rdfs:label "taille d'effet"@fr ;
-    rdfs:label "effect size"@en ;
-    rdfs:comment "Force ou magnitude de la relation statistique entre VI et VD, classifiée selon le coefficient r : négligeable (<0.1), faible (0.1-0.3), modéré (0.3-0.5), fort (>0.5)"@fr ;
-    rdfs:comment "Strength or magnitude of the statistical relation between IV and DV, classified by r coefficient: negligible (<0.1), weak (0.1-0.3), moderate (0.3-0.5), strong (>0.5)"@en ;
+iadas:effectSize a owl:DatatypeProperty ;
+    rdfs:label "catégorie de taille d’effet"@fr, "effect size category"@en ;
     rdfs:domain iadas:Relations ;
     rdfs:range xsd:string .
+
+iadas:variableName a owl:DatatypeProperty ;
+    rdfs:label "nom de la variable"@fr, "variable name"@en ;
+    rdfs:domain iadas:Variable ;
+    rdfs:range xsd:string .
+
+iadas:specification a owl:DatatypeProperty ;
+    rdfs:label "précision sur la variable"@fr, "variable specification"@en ;
+    rdfs:domain iadas:Variable ;
+    rdfs:range xsd:string .
+
+iadas:sourceFactorCategory a owl:DatatypeProperty ;
+    rdfs:label "catégorie du facteur dans la source"@fr, "source factor category"@en ;
+    rdfs:domain iadas:VariableIndependante ;
+    rdfs:range xsd:string .
+
+iadas:sourceFactorSubClass1 a owl:DatatypeProperty ;
+    rdfs:label "première sous-classe du facteur dans la source"@fr, "first source factor subclass"@en ;
+    rdfs:domain iadas:VariableIndependante ;
+    rdfs:range xsd:string .
+
+iadas:hasRange a owl:DatatypeProperty ;
+    rdfs:label "intervalle rapporté"@fr, "reported range"@en ;
+    rdfs:domain iadas:Statistics ;
+    rdfs:range xsd:string .
+
+# Classes attribuées par le service d’initialisation de Fuseki.
+iadas:ComplexRelation a owl:Class ;
+    rdfs:subClassOf iadas:Relations ;
+    rdfs:label "Relation complexe"@fr, "Complex relationship"@en .
+
+iadas:MediatedRelation a owl:Class ;
+    rdfs:subClassOf iadas:ComplexRelation ;
+    rdfs:label "Relation médiatisée"@fr, "Mediated relationship"@en .
+
+iadas:ModeratedRelation a owl:Class ;
+    rdfs:subClassOf iadas:ComplexRelation ;
+    rdfs:label "Relation modérée"@fr, "Moderated relationship"@en .
+
+# Propriétés spécialisées lues par les requêtes statistiques.
+# Elles ne sont pas déduites automatiquement des propriétés génériques.
+
+iadas:exerciseFreqStats a owl:ObjectProperty ;
+    rdfs:subPropertyOf iadas:hasStatistics ;
+    rdfs:domain iadas:Population ;
+    rdfs:range iadas:ExerciseFrequencyStatistics ;
+    rdfs:label "statistiques de fréquence d’exercice"@fr, "exercise frequency statistics"@en .
+
+iadas:meanExFR a owl:DatatypeProperty ;
+    rdfs:domain iadas:ExerciseFrequencyStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "fréquence d’exercice — moyenne"@fr, "exercise frequency — mean"@en .
+
+iadas:minExFR a owl:DatatypeProperty ;
+    rdfs:domain iadas:ExerciseFrequencyStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "fréquence d’exercice — minimum"@fr, "exercise frequency — minimum"@en .
+
+iadas:maxExFR a owl:DatatypeProperty ;
+    rdfs:domain iadas:ExerciseFrequencyStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "fréquence d’exercice — maximum"@fr, "exercise frequency — maximum"@en .
+
+iadas:freqUnit a owl:DatatypeProperty ;
+    rdfs:domain iadas:ExerciseFrequencyStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "fréquence d’exercice — unité"@fr, "exercise frequency — unit"@en .
+
+iadas:freqBase a owl:DatatypeProperty ;
+    rdfs:domain iadas:ExerciseFrequencyStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "fréquence d’exercice — période de référence"@fr, "exercise frequency — reference period"@en .
+
+iadas:experienceStats a owl:ObjectProperty ;
+    rdfs:subPropertyOf iadas:hasStatistics ;
+    rdfs:domain iadas:Population ;
+    rdfs:range iadas:YearsOfExperienceStatistics ;
+    rdfs:label "statistiques d’expérience en années"@fr, "years of experience statistics"@en .
+
+iadas:meanYOE a owl:DatatypeProperty ;
+    rdfs:domain iadas:YearsOfExperienceStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "expérience en années — moyenne"@fr, "years of experience — mean"@en .
+
+iadas:minYOE a owl:DatatypeProperty ;
+    rdfs:domain iadas:YearsOfExperienceStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "expérience en années — minimum"@fr, "years of experience — minimum"@en .
+
+iadas:maxYOE a owl:DatatypeProperty ;
+    rdfs:domain iadas:YearsOfExperienceStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "expérience en années — maximum"@fr, "years of experience — maximum"@en .
+
+iadas:expUnit a owl:DatatypeProperty ;
+    rdfs:domain iadas:YearsOfExperienceStatistics ;
+    rdfs:range rdfs:Literal ;
+    rdfs:label "expérience en années — unité"@fr, "years of experience — unit"@en .
